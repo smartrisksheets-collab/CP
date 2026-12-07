@@ -100,3 +100,9 @@
 - Changed: backend/api/routes/assessment.py (/run credit check), tests/test_instruments_api.py (+1); frontend pages/AppPage.jsx (out-of-credits pop-up)
 - Checks: pytest 204 passed (the new test failed with 402 before the fix); npm run build
 - Decision: D057
+
+## 2026-12-07 In-browser PDF compression
+- Changed: frontend utils/pdfCompress.js (new), utils/documentInput.js (prepareDocument compresses, doc.source and doc.note), components/steps/Upload.jsx (progress label, note on the upload card, checks on doc.source), components/steps/CPTerms.jsx (checks on doc.source)
+- Checks: npm ci; npm run build; eslint clean on changed files; Chromium test: 52.9MB 10-page scan to 5.5MB in 8s, reopened by PDF.js, pypdf and poppler; second pass used at a 2MB cap; error returned at 0.5MB; damaged file message
+- Decision: D058
+

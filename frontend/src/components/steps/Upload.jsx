@@ -83,7 +83,7 @@ async function runFinValidation(doc, clientName) {
 
   let info;
   try {
-    info = await inspectPdf(doc.files[0], FIN_PAGES_CHECKED);
+    info = await inspectPdf(doc.source, FIN_PAGES_CHECKED);
   } catch {
     return { ok: true, warnings: ["PDF could not be checked in the browser. Accepted — verify all figures manually."] };
   }
@@ -144,7 +144,7 @@ async function runRatValidation(doc, clientName) {
 
   let info;
   try {
-    info = await inspectPdf(doc.files[0], 10);
+    info = await inspectPdf(doc.source, 10);
   } catch {
     return { ok: true, warnings: ["Rating PDF could not be checked in the browser. Accepted — verify rating details manually."] };
   }
@@ -245,7 +245,7 @@ function UploadZone({ label, sub, file, onFile, onClear, validating, onGuard, pr
       <div style={{ height:4, background:"#E8E8E8", borderRadius:2, overflow:"hidden" }}>
         <div style={{ height:"100%", background:"#01b88e", width:`${progress.pct}%`, transition:"width 0.2s ease", borderRadius:2 }} />
       </div>
-      <div style={{ fontSize:12, color:"#888", marginTop:4 }}>Reading file…</div>
+      <div style={{ fontSize:12, color:"#888", marginTop:4 }}>{progress.label || "Reading file…"}</div>
     </div>
   );
 
@@ -258,7 +258,7 @@ function UploadZone({ label, sub, file, onFile, onClear, validating, onGuard, pr
 
   if (file) return (
     <div style={css.done}>
-      <span><CheckCircle size={14} style={{ marginRight:6, verticalAlign:"middle" }} />{file.name}</span>
+      <span><CheckCircle size={14} style={{ marginRight:6, verticalAlign:"middle" }} />{file.name}{file.note ? ` (${file.note})` : ""}</span>
       <button onClick={onClear} style={{ background:"none", border:"none", cursor:"pointer", color:"#27500A", fontSize:18, lineHeight:1 }}>&times;</button>
     </div>
   );
@@ -481,7 +481,7 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
     const name = files.length === 1 ? files[0].name : `${files.length} files`;
     setV(BLANK);
     setProgress({ show: true, pct: 0, name });
-    const { doc, error } = await prepareDocument(files, (pct) => setProgress({ show: true, pct, name }));
+    const { doc, error } = await prepareDocument(files, (pct, label) => setProgress({ show: true, pct, name, label }));
     setProgress(BLANK_PROG);
     if (error) setV({ validating: false, warnings: [], error });
     return doc;
