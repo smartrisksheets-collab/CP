@@ -2,6 +2,8 @@
 // photos are not accepted.
 // The backend re-checks everything; these checks give the user a fast, clear answer first.
 
+import { compressPdf } from "./pdfCompress.js";
+
 export const ACCEPT = ".pdf,application/pdf";
 export const MAX_DOCUMENT_MB = 20;   // matches backend/api/documents.py
 const MAX_PDF_PAGES  = 600;          // Claude's page limit per request for this model
@@ -66,19 +68,29 @@ function isPdf(file) {
   return (file.type || "").toLowerCase() === "application/pdf" || (file.name || "").toLowerCase().endsWith(".pdf");
 }
 
-// Turns a FileList into a document: { kind: "pdf", name, size, files: [file] }.
+// Turns a FileList into a document: { kind: "pdf", name, size, files: [file], source, note }.
+// files holds what is uploaded; source is the original file, used for content checks.
+// A PDF over the limit is compressed in the browser first (D058).
 // Returns { error } when the selection can never be uploaded.
-export async function prepareDocument(fileList) {
+export async function prepareDocument(fileList, onProgress = () => {}) {
   const files = Array.from(fileList || []);
   if (!files.length) return { error: "No file was selected." };
   if (files.length > 1) return { error: "Upload one PDF per document." };
   const [file] = files;
   if (!isPdf(file)) return { error: "Only PDF files are accepted. Scan or save the document as a PDF and upload again." };
   if (!file.size) return { error: "This file is empty." };
-  if (file.size > MAX_DOCUMENT_MB * 1024 * 1024) {
-    return { error: `This PDF is larger than ${MAX_DOCUMENT_MB}MB. Compress it or upload only the statements section.` };
+  const limit = MAX_DOCUMENT_MB * 1024 * 1024;
+  if (file.size <= limit) {
+    return { doc: { kind: "pdf", name: file.name, size: file.size, files: [file], source: file, note: "" } };
   }
-  return { doc: { kind: "pdf", name: file.name, size: file.size, files: [file] } };
+  const tooLarge = `This PDF is larger than ${MAX_DOCUMENT_MB}MB and could not be compressed enough. Upload only the financial statements section.`;
+  let lib;
+  try { lib = await loadPdfJs(); } catch { return { error: tooLarge }; }
+  const { file: small, error } = await compressPdf(lib, file, limit, MAX_PDF_PAGES, (pct) => onProgress(pct, "Compressing PDF…"));
+  if (!small) return { error: error || tooLarge };
+  const mb = (n) => (n / 1048576).toFixed(1);
+  return { doc: { kind: "pdf", name: file.name, size: small.size, files: [small], source: file,
+    note: `Compressed from ${mb(file.size)}MB to ${mb(small.size)}MB` } };
 }
 
 // Content checks (keywords, client name) only ever warn. Text layers are unreliable

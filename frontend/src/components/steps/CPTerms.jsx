@@ -19,7 +19,7 @@ const CP_PROSPECTUS_KW = [
 async function validateCpDocument(doc) {
 
   let info;
-  try { info = await inspectPdf(doc.files[0], 10); }
+  try { info = await inspectPdf(doc.source, 10); }
   catch { return { ok: true, warnings: ["PDF could not be checked in the browser. Accepted — verify extracted fields manually."] }; }
   if (info.error) return { ok: false, hard: info.error };
 
@@ -283,4 +283,4 @@ export default function CPTerms({ figures, onFiguresChange, onBack, onNext, clie
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
-}
+}
