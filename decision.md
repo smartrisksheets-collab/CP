@@ -66,6 +66,7 @@
 - D063 2026-12-10 Credits expire 12 months after the last top-up; ledger types fixed (0009 data migration); deleted assessments leave issuer history; admin counts match users
 - D064 2026-12-10 Hardening: PyJWT, JWT_SECRET required, dead superadmin key path and weasyprint removed, npm audit clean, Vercel security headers, lint at zero errors, CI workflow
 - D065 2026-12-10 Brand: every colour in components comes from CSS variables in index.css, Arial everywhere, Google Fonts and Vite template leftovers removed
+- D066 2026-12-10 User Guide and FAQ rewritten for services, credits, expiry, uploads, data and sign-in; the last credit can still read the terms of its own draft
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -328,3 +329,9 @@ Audit 2026-12-10 (engineering, brand rule gap).
 - Fonts: Playfair Display, DM Sans and Georgia replaced by Arial (Login, Register, Pricing); the Google Fonts link removed from frontend/index.html (also one less third-party request).
 - Removed unused Vite template files: src/App.css, src/assets/react.svg, vite.svg, hero.png. pdfCompress.js keeps #fff (canvas fill, not CSS).
 Edge cases: tenant colour overrides (still set on :root at runtime and picked up by every var()), Lucide icon color props (stroke="var(--x)" checked in Chromium and already used in the app), inline style changes in hover handlers, colours sent outside CSS (none found: no canvas, print window or API payload uses them).
+
+## D066 User Guide matches the app; last credit can read its terms
+User request 2026-12-10: rewrite the User Guide to match the updates.
+- UserGuidePage and FaqContent in frontend/src/pages/AppPage.jsx: the steps follow the tenant's setup (service chooser, loan facility request and the 3-year history slots only where switched on); new Credits section (one credit when statements are read, refund on failure, no charge for terms, edits or re-downloads, expiry 12 months after the last purchase) and Uploads, Your Data and Sign-in section (PDF only, 20MB browser compression, PDFs not stored, what is saved, 10-minute codes, 3 per 15 minutes, 60-minute idle sign-out). Wrong statements removed: documents "not retained after your session ends" (assessments are saved), "Starter and above" preview gate (everyone can Preview & Edit), Prior Year Revenue "only manual" (it is read from the comparative column). No em dashes in the rewritten copy.
+- Regression from D059 found while checking the copy: /assessment/extract-cp and /extract-terms refused a user whose last credit had just paid for the statements. New _check_terms_access in backend/api/routes/assessment.py allows the read when the balance is above 0 or the user has their own draft (same tenant, not deleted) touched in the last 24 hours.
+Edge cases: last credit, stale draft (over 24 hours), deleted draft, same email in another tenant, expired balance, tenants with services, history or FI off.

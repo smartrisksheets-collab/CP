@@ -89,6 +89,29 @@ async def _check_quota(user: User, db: AsyncSession = None) -> None:
         )
 
 
+TERMS_DRAFT_WINDOW = timedelta(hours=24)
+
+
+async def _check_terms_access(user: User, db: AsyncSession) -> None:
+    """Terms reads are not charged but need credits (D059). A user whose last credit paid for
+    the statements still has a fresh draft of their own, so they may finish the terms step."""
+    await expire_if_due(db, user)
+    if user.credits > 0:
+        return
+    since = datetime.now(timezone.utc) - TERMS_DRAFT_WINDOW
+    draft = await db.scalar(
+        select(Assessment.id).where(and_(
+            Assessment.user_email == user.email,
+            Assessment.tenant_id  == user.tenant_id,
+            Assessment.status     == "draft",
+            Assessment.deleted_at.is_(None),
+            func.coalesce(Assessment.updated_at, Assessment.created_at) >= since,
+        )).limit(1)
+    )
+    if draft is None:
+        await _check_quota(user, db)   # raises the usual 402
+
+
 async def _decrement_credits(user: User, db: AsyncSession, assessment_id: int = None) -> int:
     """Charge one credit and log the debit. Returns the ledger row id for a refund."""
 
@@ -482,8 +505,8 @@ async def extract_cp(
     current_user : dict             = Depends(get_current_user),
     db           : AsyncSession     = Depends(get_db),
 ):
-    # Not charged, but only users with credits may use the AI (D059)
-    await _check_quota(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
+    # Not charged, but only users with credits or a paid draft may use the AI (D059)
+    await _check_terms_access(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
     cp_doc = await read_document(cp_terms_pdf, "CP terms")
     try:
         cp_terms = await extract_cp_terms(cp_doc)
@@ -507,7 +530,7 @@ async def extract_terms(
         raise HTTPException(status_code=400, detail="Terms can be read from a document for bonds and notes only.")
     if await _instrument_mode(current_user["tenant_id"], db) == "off":
         raise HTTPException(status_code=403, detail="Bond assessments are not switched on for this workspace.")
-    await _check_quota(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
+    await _check_terms_access(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
     doc = await read_document(terms_pdf, "Bond terms")
     try:
         terms = await extract_bond_terms(doc)

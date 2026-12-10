@@ -732,9 +732,9 @@ function FaqContent() {
     ["Is the score a formal credit rating?", "No. The SmartRisk Credit score is a quantitative decision-support tool for internal use only. It is not a regulated credit rating and does not replace the opinion of a licensed credit rating agency such as Agusto & Co., GCR Ratings, or DataPro."],
     ["Does 'Below Threshold' mean the issuer will default on their existing paper?", (
       <div>
-        <p style={{ marginBottom:8 }}>No — and this is an important distinction. "Below Threshold" means the issuer does not meet the minimum credit quality threshold of the 12-ratio scoring model at the time of assessment. It is a <strong>new investment caution signal</strong>, not a default prediction.</p>
-        <p style={{ marginBottom:8 }}>An issuer can have Commercial Paper or Promissory Notes in the market and continue servicing them while not meeting this model's entry criteria. The scoring model assesses whether a company's current financial profile is strong enough to warrant <em>new</em> investment — it does not predict whether an issuer will honour <em>existing</em> obligations.</p>
-        <p style={{ marginBottom:8 }}>If you or your fund hold existing paper from a "Below Threshold" issuer, the result should be treated as a prompt to monitor more closely — specifically reviewing:</p>
+        <p style={{ marginBottom:8 }}>No, and this is an important distinction. "Below Threshold" means the issuer does not meet the minimum credit quality threshold of the 12-ratio scoring model at the time of assessment. It is a <strong>new investment caution signal</strong>, not a default prediction.</p>
+        <p style={{ marginBottom:8 }}>An issuer can have Commercial Paper or Promissory Notes in the market and continue servicing them while not meeting this model's entry criteria. The scoring model assesses whether a company's current financial profile is strong enough to warrant <em>new</em> investment. It does not predict whether an issuer will honour <em>existing</em> obligations.</p>
+        <p style={{ marginBottom:8 }}>If you or your fund hold existing paper from a "Below Threshold" issuer, the result should be treated as a prompt to monitor more closely, specifically reviewing:</p>
         <ul style={{ margin:"0 0 8px 18px", lineHeight:1.8 }}>
           <li>Liquidity headroom (cash vs short-term debt obligations)</li>
           <li>Leverage trajectory (is debt growing faster than EBITDA?)</li>
@@ -746,29 +746,31 @@ function FaqContent() {
     )],
     ["What is the difference between 'Meets Threshold' and an investment being approved?", (
       <div>
-        <p style={{ marginBottom:8 }}>"Meets Threshold" means the issuer passes the quantitative screening threshold — it is the first gate, not the final decision. A Meets Threshold result means the financial metrics are strong enough to warrant further consideration, but it does not automatically mean the investment is approved.</p>
+        <p style={{ marginBottom:8 }}>"Meets Threshold" means the issuer passes the quantitative screening threshold. It is the first gate, not the final decision. A Meets Threshold result means the financial metrics are strong enough to warrant further consideration, but it does not automatically mean the investment is approved.</p>
         <p style={{ marginBottom:8 }}>Before a final investment decision, the analyst and investment committee should also review:</p>
         <ul style={{ margin:"0 0 8px 18px", lineHeight:1.8 }}>
           <li>The AI-generated risk narrative and qualitative factors</li>
           <li>The external credit rating and agency commentary</li>
           <li>The issuer's sector outlook and macroeconomic exposure</li>
-          <li>The specific CP terms — tenor, discount rate, use of proceeds</li>
+          <li>The instrument terms: tenor, discount rate or coupon, security, use of proceeds</li>
           <li>Concentration limits and portfolio-level risk considerations</li>
         </ul>
-        <p style={{ margin:0 }}>The quantitative score is one input into the investment decision — it should always be read alongside the full risk narrative and the analyst's qualitative assessment.</p>
+        <p style={{ margin:0 }}>The quantitative score is one input into the investment decision. It should always be read alongside the full risk narrative and the analyst's qualitative assessment.</p>
       </div>
     )],
-    ["What financial statements should I upload?", "Upload the most recent audited annual financial statements for the issuing entity — not the group. The document should include the Statement of Comprehensive Income, Statement of Financial Position, Statement of Cash Flows, and Notes to the Accounts."],
+    ["What financial statements should I upload?", "Upload the most recent audited annual financial statements of the company itself, not the group, as one PDF. It should include the Statement of Comprehensive Income, Statement of Financial Position, Statement of Cash Flows and the Notes. Scanned PDFs work. Photos (JPG, PNG, HEIC) are not accepted. A PDF over 20MB is compressed in your browser before it is sent; if it is still too large, upload only the financial statements section."],
     ["Why standalone figures and not group figures?", "The obligor on the CP is the legal entity itself, not the group. Group consolidated figures include subsidiary revenues and assets not available to service the CP. The AI is specifically instructed to extract standalone figures."],
-    ["What if the AI extracts the wrong figures?", "Every extracted figure is shown on the Review Data screen before scores are computed. You can edit any field manually. Blue fields were populated by AI; amber fields require manual entry."],
+    ["What if the AI extracts the wrong figures?", "Every extracted figure is shown on the Review Data screen before scores are computed, and you can edit any field. Blue fields were filled by AI. Amber fields need your check or your entry, for example Prior Year Revenue and the interest rates. Going back to edit does not use another credit."],
     ["How is the cut-off score of 34 determined?", "The cut-off is set at 60% of the maximum possible score of 56 points. This threshold was calibrated against the financial profiles of investment-grade issuers in the Nigerian capital market."],
-    ["Is my uploaded data stored or shared?", "No. Uploaded documents are processed only to extract financial figures and are not retained after your session ends. Your email is used only for access management."],
-    ["How do I upgrade my plan?", "Click 'Buy Credits' in the header, or email info@smartrisksheets.com with the subject line 'SmartRisk Credit — Upgrade Request'."],
+    ["Is my uploaded data stored or shared?", "Your PDFs are read to extract the figures and are not stored. What is saved is the assessment itself (company name, figures, scores, terms and narrative) so it appears in Past Assessments and the report can be downloaded again. Where issuer history is on, each year's figures are also kept by RC number for your organisation's 3-year trends. Nothing is shared with other organisations. Your email is used only for sign-in and account messages."],
+    ["How do credits work?", "One credit is used per assessment, when the financial statements are read. If reading fails, the credit is returned automatically. Reading CP or bond terms, editing figures, computing scores and downloading the report again use no extra credit. Credits expire 12 months after your last purchase; each new purchase restarts the 12 months for your whole balance."],
+    ["How do I buy more credits?", "Click 'Buy Credits' in the header and pay through Paystack. Credit packs are one-time purchases with no subscription. If a payment goes through but the credits do not appear, email info@smartrisksheets.com with the payment reference."],
+    ["Why was I signed out?", "For security you are signed out after 60 minutes without activity, and when your session expires. Sign in again with a new email code. Codes last 10 minutes, and at most 3 can be requested in 15 minutes."],
     ["Can I use this tool for bonds or other fixed income instruments?", multi
-      ? "Yes. On the Upload step, choose what you are assessing: commercial paper, a corporate bond or note, a loan or facility, or a general review of a company with no instrument. Bond terms can be read from a pricing supplement or term sheet; loan terms are typed in. The same 56-point model scores every choice. It was calibrated on commercial paper issuers, so for bonds, loans and reviews the report says the score is indicative."
+      ? "Yes. After sign-in, choose what you are assessing: commercial paper, a corporate bond or note, a loan or facility, or a general review of a company with no instrument. Bond terms can be read from a pricing supplement or term sheet; loan terms are typed in. The same 56-point model scores every choice. It was calibrated on commercial paper issuers, so for bonds, loans and reviews the report says the score is indicative."
       : "This workspace is set up for Commercial Paper assessment. Assessments of bonds and notes, loans and facilities, and general company reviews can be switched on for your organisation on request."],
     ["How can my firm partner with SmartRisk Credit?", "We welcome partnerships with asset managers, issuing houses, pension fund administrators, and capital markets infrastructure providers. If you are interested in a white-label deployment, data integration, or referral arrangement, email info@smartrisksheets.com with the subject line \"Partnership Enquiry.\" We typically respond within 2 working days."],
-    ["I need quick help — how do I reach the team?", "For step-by-step guidance, check the User Guide button in the top navigation first — most questions are answered there. For quick support during an active assessment, WhatsApp us on 0905 228 8923 — we typically respond within a few hours on business days. For account, billing, or access issues email info@smartrisksheets.com."],
+    ["I need quick help. How do I reach the team?", "For step-by-step guidance, open the User Guide from the menu first; most questions are answered there. For quick support during an active assessment, WhatsApp us on 0905 228 8923; we typically respond within a few hours on business days. For account, billing, or access issues email info@smartrisksheets.com."],
   ];
   const [open, setOpen] = useState(null);
   return (
@@ -792,28 +794,33 @@ function FaqContent() {
 }
 
 function UserGuidePage({ onBack }) {
+  const { tenant } = useTenant();
+  const { multi } = useProductCopy();
+  const historyOn = !!tenant?.historyMode && tenant.historyMode !== "off";
   const RATIOS = [
     ["Acid-Test Ratio",         2,  "(Current assets − inventory − prepayments) ÷ current liabilities. Can the company meet short-term obligations from liquid assets alone? A stricter test than the current ratio.",        "> 1.0x"],
     ["Current Ratio",           3,  "Current assets ÷ current liabilities. How many times short-term assets cover short-term obligations.", "≥ 1.5x"],
     ["Cash Ratio",              3,  "Cash and cash equivalents ÷ current liabilities. How much of short-term obligations cash alone could pay today.", "≥ 0.5x"],
     ["Net Income Margin",       4,  "How much of each naira of revenue becomes profit after all costs and tax. A proxy for pricing power and cost discipline.",                               "> 20%"],
-    ["Revenue Growth Rate",     5,  "Year-on-year top-line growth. Signals whether the business is expanding or contracting — critical for short-tenor debt repayment confidence.",           "> 30%"],
+    ["Revenue Growth Rate",     5,  "Year-on-year top-line growth. Signals whether the business is expanding or contracting, which matters for short-tenor debt repayment confidence.",           "> 30%"],
     ["Return on Assets",        5,  "How efficiently the company generates profit from its asset base. Higher ROA signals better capital deployment and earning quality.",                    "> 15%"],
     ["Debt to Asset Ratio",     5,  "What proportion of total assets is funded by debt. A low ratio means creditors have a large cushion if assets need to be liquidated.",                  "< 30%"],
     ["Debt to Capital Ratio",   5,  "The share of total capital (debt + equity) that is debt-funded. Measures structural leverage and the buffer available to absorb losses.",               "< 30%"],
-    ["Interest Coverage Ratio", 6,  "How many times operating profit covers the reported finance cost. A ratio below 1.5x means most of operating profit is consumed by interest — a major red flag. A company with no debt scores full points.", "> 5.0x"],
+    ["Interest Coverage Ratio", 6,  "How many times operating profit covers the reported finance cost. A ratio below 1.5x means most of operating profit is consumed by interest, a major red flag. A company with no debt scores full points.", "> 5.0x"],
     ["Debt Service Coverage",   5,  "EBITDA against the debt service due within 12 months (finance cost plus short-term debt, including commercial papers). Below 1.0x means earnings do not cover what falls due this year.",   "≥ 1.5x"],
     ["Net Debt / EBITDA",       5,  "How many years of operating cash flow would be needed to repay all net debt. The most widely used leverage metric by Nigerian rating agencies. Zero or negative EBITDA scores 0.",        "< 2.0x"],
     ["Altman Z'-Score",         8,  "Altman's private-firm bankruptcy predictor (0.717A + 0.847B + 3.107C + 0.420D + 0.998E) combining working capital, retained earnings, profitability, book leverage and asset turnover. Above 2.90 indicates low distress risk; below 1.23 indicates distress.", "> 2.90"],
   ];
 
   const STEPS = [
-    ["Upload",          "Enter the client name, select an external credit rating (optional), and upload the audited financial statements PDF. Optionally upload the credit rating report and a CP indicative terms email. The tool validates each document before proceeding."],
-    ["Extraction",      "The financial statement is sent for review and extraction, which reads the primary financial statements and extract figures. This takes 20–60 seconds. All extracted figures are shown on the Review Data screen for you to verify and correct."],
-    ["Review Data",     "Check every field carefully. Blue fields were extracted by AI. Amber fields require manual entry (e.g. Prior Year Revenue for the growth rate). Always verify revenue, EBIT, and debt figures against the face of the financial statements."],
-    ["Compute Scores",  "Click \"Compute Scores\" to calculate all 12 ratios. Review the ratio table and scores before proceeding. You can go back and edit any figure."],
-    ["View Result",     "Click \"View Result\" to run the final server-side assessment and generate the narrative. The result screen shows the verdict (Meets Threshold / Below Threshold), score breakdown, and report export options."],
-    ["Export Report",   "Starter and above can preview and edit the generated narrative before exporting. Free users can export directly. The report is a PDF containing the CP terms, risk narrative, financial figures, and quantitative score table."],
+    ...(multi ? [["Choose a service", "After sign-in you land on the service chooser: commercial paper, corporate bond or note, loan or facility, or general review. Each service has its own steps, shown in the band above the page as Step X of Y. Change service keeps an assessment you have already paid for, so you can pick it up again under Continue where you left off."]] : []),
+    ...(multi ? [["Loan: facility request", "For a loan or facility, enter the request first: amount, tenor in months and rate a year are required, along with the currency and repayment type; moratorium, collateral, guarantee, purpose and covenants are optional. A foreign-currency facility needs its exchange rate."]] : []),
+    ["Upload statements", `Enter the company name${historyOn ? ", RC number" : ""} and, if you have it, the external credit rating. Upload the most recent audited financial statement as one PDF.${historyOn ? " For a 3-year trend, also add the previous year's audited statement and, optionally, the latest half-year interim. Years already stored for that RC number are reused, so upload only what is missing." : ""} You can also add the credit rating report. Each file is checked before anything is charged, and one credit is used when the statements are read (20 to 60 seconds). If reading fails, the credit is returned.`],
+    ["Terms", multi ? "Commercial paper: upload the indicative terms email. Bond or note: upload the pricing supplement or term sheet. The terms are read into a form you can correct. A general review has no terms step." : "Upload the CP indicative terms email. The terms are read into a form you can correct."],
+    ["Review Data",     "Check every field against the face of the statements, especially revenue, EBIT and debt. Blue fields were filled by AI; amber fields need your check or entry, such as Prior Year Revenue (read from the comparative column) and the interest rates."],
+    ["Scores",          multi ? "Click \"Compute Scores\" to calculate the 12 ratios and review the score table. A loan shows the Repayment check instead: debt service cover, net debt / EBITDA and interest cover, today and with the facility. You can go back and edit any figure without using another credit." : "Click \"Compute Scores\" to calculate the 12 ratios and review the score table. You can go back and edit any figure without using another credit."],
+    ["Result",          multi ? "Run the final assessment to get the verdict (Meets or Below Threshold; a general review gives a Strong, Fair or Weak health reading instead), the score breakdown and the AI risk narrative." : "Run the final assessment to get the verdict (Meets or Below Threshold), the score breakdown and the AI risk narrative."],
+    ["Report",          "Use Preview & Edit to adjust the narrative, then download the PDF report. Every finished assessment is listed under Past Assessments, where you can view it, download the report again or delete it."],
   ];
 
   const card = { background:"var(--white)", border:"1px solid var(--border)", borderRadius:10, padding:"24px 28px", marginBottom:20 };
@@ -843,7 +850,9 @@ function UserGuidePage({ onBack }) {
           <div style={sectionTitle}>Overview</div>
           <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8, marginTop:12, marginBottom:8 }}>
             SmartRisk Credit is an AI-assisted quantitative credit risk scoring tool for Nigerian capital markets professionals.
-            It is designed to help analysts assess whether a corporate issuer meets the minimum credit quality threshold for investing in Commercial Papers (CPs) or Promissory Notes.
+            {multi
+              ? " It helps analysts assess companies for commercial paper, corporate bonds and notes, loans and facilities, or as a general financial health review."
+              : " It helps analysts assess whether a corporate issuer meets the minimum credit quality threshold for investing in Commercial Papers (CPs) or Promissory Notes."}
           </p>
           <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8 }}>
             The tool processes audited financial statements, extracts key financial figures using artificial intelligence (AI), computes 12 standardised financial ratios,
@@ -863,16 +872,38 @@ function UserGuidePage({ onBack }) {
                   fontSize:11, fontWeight:"bold", flexShrink:0, marginTop:1,
                 }}>{i + 1}</div>
                 <div style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75 }}>
-                  <strong style={{ color:"var(--primary)" }}>{title}</strong> — {body}
+                  <strong style={{ color:"var(--primary)" }}>{title}:</strong> {body}
                 </div>
               </div>
             ))}
           </div>
         </div>
 
+        {/* Credits */}
+        <div style={card}>
+          <div style={sectionTitle}>Credits</div>
+          <ul style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8, margin:"12px 0 0 18px" }}>
+            <li>One credit is used per assessment, when the financial statements are read. A failed read returns the credit automatically.</li>
+            <li>Reading terms, editing figures, computing scores and downloading the report again are free once the credit is used.</li>
+            <li>Buy credits from <strong>Buy Credits</strong> in the header. Packs are one-time payments through Paystack, with no subscription.</li>
+            <li>Credits expire <strong>12 months after your last purchase</strong>. Each new purchase restarts the 12 months for your whole balance.</li>
+          </ul>
+        </div>
+
+        {/* Uploads, data and sign-in */}
+        <div style={card}>
+          <div style={sectionTitle}>Uploads, Your Data and Sign-in</div>
+          <ul style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8, margin:"12px 0 0 18px" }}>
+            <li>Every upload is one PDF. Scanned PDFs work; photos are refused. A PDF over 20MB is compressed in your browser first; if it is still too large, upload only the financial statements section.</li>
+            <li>Your PDFs are read and not stored. The assessment (figures, scores, terms and narrative) is saved so it appears in Past Assessments{historyOn ? ", and each year's figures are kept by RC number for your organisation's trends" : ""}. Nothing is shared with other organisations.</li>
+            <li>You sign in with a code sent to your email. A code lasts 10 minutes, and at most 3 can be requested in 15 minutes.</li>
+            <li>You are signed out after 60 minutes without activity. Work already submitted is kept.</li>
+          </ul>
+        </div>
+
         {/* Scoring table */}
         <div style={card}>
-          <div style={sectionTitle}>Scoring Model — 12 Ratios, 56 Points</div>
+          <div style={sectionTitle}>Scoring Model: 12 Ratios, 56 Points</div>
           <p style={{ fontSize:13, color:"var(--text-secondary)", marginTop:10, marginBottom:14 }}>
             Each ratio is scored against defined bands. The total score determines eligibility. The cut-off is 34 points (60% of 56).
           </p>
@@ -910,7 +941,7 @@ function UserGuidePage({ onBack }) {
           <div style={sectionTitle}>Understanding Meets Threshold vs Below Threshold</div>
           <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8, marginTop:12, marginBottom:4 }}>
             The tool produces one of two results after computing the 12-ratio score.
-            Understanding what each result means — and what it does <em>not</em> mean — is essential for using the output correctly.
+            Knowing what each result means, and what it does <em>not</em> mean, is essential for using the output correctly.
           </p>
           {/* Meets Threshold */}
           <div style={{ background:"var(--success-bg)", border:"1px solid var(--success-border)", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
@@ -920,14 +951,14 @@ function UserGuidePage({ onBack }) {
               This indicates adequate financial strength, manageable leverage, and sufficient liquidity to warrant investment consideration in the Commercial Paper or Promissory Note.
             </p>
             <p style={{ margin:"8px 0 0", color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
-              A Meets Threshold result should proceed to qualitative review and investment committee consideration. It is not an automatic approval — qualitative factors, sector risks, and the external credit rating context must also be reviewed.
+              A Meets Threshold result should proceed to qualitative review and investment committee consideration. It is not an automatic approval. Qualitative factors, sector risks, and the external credit rating context must also be reviewed.
             </p>
           </div>
           {/* Below Threshold */}
           <div style={{ background:"var(--error-bg)", border:"1px solid var(--error-border)", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
             <div style={{ fontSize:14, fontWeight:"bold", color:"var(--error-text)", marginBottom:6 }}>✗ &nbsp;Below Threshold</div>
             <p style={{ margin:0, color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
-              The issuer scores below <strong>34 points</strong> across one or more critical dimensions — liquidity, profitability, leverage, or debt serviceability.
+              The issuer scores below <strong>34 points</strong> across one or more critical dimensions: liquidity, profitability, leverage, or debt serviceability.
               This means the <strong>risk-adjusted case for new investment does not meet the model's minimum standard</strong> at the time of assessment.
             </p>
             <p style={{ margin:"8px 0 0", color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
@@ -939,7 +970,7 @@ function UserGuidePage({ onBack }) {
           <div style={{ background:"var(--amber-bg)", border:"1px solid var(--amber-bright)", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
             <div style={{ fontSize:13, fontWeight:"bold", color:"var(--amber-text)", marginBottom:6 }}>⚠ &nbsp;Important Distinction</div>
             <p style={{ margin:0, color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
-              If you or your fund hold <strong>existing paper</strong> from an issuer that scores Below Threshold, treat the result as a prompt for closer monitoring — not as a signal to panic or assume loss.
+              If you or your fund hold <strong>existing paper</strong> from an issuer that scores Below Threshold, treat the result as a prompt for closer monitoring, not as a signal to panic or assume loss.
               Review the issuer's liquidity headroom, leverage trajectory, and upcoming debt maturities more carefully.
             </p>
           </div>
@@ -992,9 +1023,9 @@ function UserGuidePage({ onBack }) {
             On the Score Review and Result screens, each ratio score is colour-coded:
           </p>
           {[
-            ["var(--success-bright)","var(--accent-tint)","Green",  "Score equals the maximum for that ratio — best possible band achieved."],
-            ["var(--amber)","var(--score-part-bg)","Amber",  "Score is positive but below maximum — within acceptable range."],
-            ["var(--error)","var(--error-bg)","Red",    "Score is zero or negative — a penalty band. This drags the total score down significantly."],
+            ["var(--success-bright)","var(--accent-tint)","Green",  "Score equals the maximum for that ratio: the best band was achieved."],
+            ["var(--amber)","var(--score-part-bg)","Amber",  "Score is positive but below the maximum: within an acceptable range."],
+            ["var(--error)","var(--error-bg)","Red",    "Score is zero or negative: a penalty band that pulls the total score down significantly."],
           ].map(([color, bg, label, desc]) => (
             <div key={label} style={{ display:"flex", alignItems:"flex-start", gap:12, marginBottom:10 }}>
               <span style={{ background:bg, color, border:`1px solid ${color}`, borderRadius:4, padding:"2px 10px", fontSize:12, fontWeight:600, flexShrink:0 }}>{label}</span>
@@ -1008,9 +1039,9 @@ function UserGuidePage({ onBack }) {
           <div style={sectionTitle}>Important Notes</div>
           <div style={{ marginTop:12 }}>
             {[
-              ["Standalone figures only.",              "For group companies, always use the standalone (Company) figures, not consolidated (Group) figures. The obligor on the CP is the legal entity, not the group. We extract standalone figures — verify this on the Review Data screen."],
+              ["Standalone figures only.",              "For group companies, always use the standalone (Company) figures, not consolidated (Group) figures. The obligor is the legal entity, not the group. We extract standalone figures; verify this on the Review Data screen."],
               ["Interest rates are only a fallback for the Interest Coverage Ratio.", "Interest coverage uses the reported finance cost. Rates are used only when finance cost is missing. If the notes do not state a specific rate, use the CBN MPR plus the applicable spread, or the rate stated in the borrowing agreement. Always enter as a percentage (e.g. 21.5 for 21.5%, 0.8 for 0.8%)."],
-              ["Prior Year Revenue is required for the Revenue Growth Rate.", "This is the only figure not extractable from a single year's statements. Enter it manually on the Review Data screen."],
+              ["Prior Year Revenue drives the Revenue Growth Rate.", "It is read from the comparative column of the statement and shown in amber. Check it against the statement, and enter it if it is blank."],
               ["The score is not a credit rating.",     "It is a quantitative decision-support tool for internal use. Always supplement with qualitative analysis and consider the external credit rating in context."],
             ].map(([bold, text]) => (
               <p key={bold} style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75, marginBottom:12 }}>
