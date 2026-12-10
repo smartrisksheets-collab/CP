@@ -757,8 +757,10 @@ async def generate_report(
 
     try:
         pdf_bytes = build_pdf(target)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"PDF generation failed: {e}")
+    except Exception:
+        # Internals stay in the log, not the browser (D060)
+        log.exception("PDF generation failed for assessment %s", assessment.id)
+        raise HTTPException(status_code=500, detail="The PDF report could not be built. Please try again or contact support.")
 
     filename = f"SmartRisk_{(assessment.client_name or 'Report').replace(' ', '_')}.pdf"
     return Response(

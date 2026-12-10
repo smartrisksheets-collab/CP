@@ -1,22 +1,24 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 from typing import Optional
+import logging
 import secrets
 import resend
 import os
 
-from api.db import SessionLocal
 from api.models import Tenant, User, Registration, CreditTransaction
 from api.deps import get_db, limiter
 from api.allowlist import normalize_email, is_personal, get_entry
 
 router = APIRouter()
+log    = logging.getLogger(__name__)
 
 FREE_CREDITS       = 2
 VERIFICATION_EXPIRY = 24  # hours
+RESEND_AFTER_MINUTES = 5  # a new verification email for the same address at most this often (D060)
 
 # ── Schemas ───────────────────────────────────────────────────
 class RegisterBody(BaseModel):
@@ -56,7 +58,7 @@ async def _send_verification_email(email: str, name: str, token: str, tenant_nam
     resend.api_key = os.getenv("RESEND_API_KEY")
     try:
         resend.Emails.send({
-            "from"   : f"SmartRisk Credit <noreply@smartrisksheets.com>",
+            "from"   : "SmartRisk Credit <noreply@smartrisksheets.com>",
             "to"     : [email],
             "subject": f"Verify your {tenant_name} account",
             "html"   : f"""
@@ -83,7 +85,7 @@ async def _send_verification_email(email: str, name: str, token: str, tenant_nam
             """,
         })
     except Exception as e:
-        print(f"[verification email error] {e}")
+        log.error("Verification email failed: %s", type(e).__name__)
         raise HTTPException(status_code=503, detail="Failed to send verification email. Please try again.")
 
 
@@ -134,6 +136,15 @@ async def register(
     )
     existing_reg = result.scalar_one_or_none()
 
+    # Same answer, no new email, if a link went to this address a moment ago: stops
+    # anyone flooding an inbox through this form from many IPs (D060)
+    if existing_reg is not None:
+        issued = existing_reg.token_expires_at - timedelta(hours=VERIFICATION_EXPIRY)
+        if issued.tzinfo is None:
+            issued = issued.replace(tzinfo=timezone.utc)
+        if issued > datetime.now(timezone.utc) - timedelta(minutes=RESEND_AFTER_MINUTES):
+            return SUCCESS_MSG
+
     token      = secrets.token_urlsafe(48)
     expires_at = datetime.now(timezone.utc) + timedelta(hours=VERIFICATION_EXPIRY)
 
@@ -161,10 +172,7 @@ async def register(
     return SUCCESS_MSG
 
 
-# ── GET /auth/verify-email ────────────────────────────────────
-class VerifyEmailBody(BaseModel):
-    token: str
-
+# ── POST /auth/verify-email ───────────────────────────────────
 @router.post("/verify-email")
 async def verify_email(body: VerifyEmailBody, db: AsyncSession = Depends(get_db)):
     token = body.token

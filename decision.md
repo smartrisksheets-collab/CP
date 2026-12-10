@@ -52,6 +52,7 @@
 - D049 2026-11-12 Score table: Benchmark | Result | Band | Score, amber for partial scores, model version under the total
 - D058 2026-12-07 PDFs over 20MB are compressed in the browser before upload
 - D059 2026-12-10 Every AI run is paid once: no-draft runs charged, drafts claimed, term reads need credits, payments bound to the payer
+- D060 2026-12-10 Rate-limit IP from the proxy chain, per-email code and email limits, 125MB request cap, fastapi/starlette/multipart upgrade
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -260,3 +261,12 @@ Audit 2026-12-10 (/mnt/project-files/security/audit-2026-12-10.md, H1, M1, M3, M
 - DELETE /assessment/{id}?draft_only=true deletes only a draft. The app's New Assessment, Change service and Discard use it; Past Assessments delete is unchanged. Change service keeps a paid draft and offers it on the service chooser (Resume or Discard) instead of deleting it.
 - /payments/verify: the Paystack metadata email and tenant must match the caller and currency must be NGN, else 403/400; an already credited reference is shown only to its owner; references are limited to letters, digits and . _ = -. Webhook: currency checked; a payer with no account is logged and nothing is stored; unexpected errors return 500 so Paystack retries.
 Edge cases: double click and retry on Run, AI failure after charge, 0 credits, server restart mid-run, another user's draft id, deleted or expired draft, cross-tenant reference, duplicate webhook, webhook for unknown email, database error in webhook, legacy unlinked debits, finished assessments sharing the draft's id.
+
+## D060 Abuse limits that do not trust the browser
+Audit 2026-12-10 (M2, M6, L2, L3). User asked to apply Phase B to dev.
+- Client IP for rate limits (backend/api/deps.py client_ip): CLIENT_IP_HEADER if set (a header the edge overwrites, e.g. CF-Connecting-IP), else the X-Forwarded-For entry TRUSTED_PROXY_HOPS from the right (default 2, from Render users' reports that Render keeps the client's header and appends after it), else the socket peer. The first entry is never used. GET /admin/client-ip (admin only) shows the real chain so the env can be set from evidence; until checked, the default is never worse than before.
+- Per-account limits that hold whatever IP is seen: at most 3 sign-in codes per email per tenant in 15 minutes (429 with the wait time); a verification email to the same address at most every 5 minutes (same success answer, no email).
+- Request size: BodySizeLimit in backend/main.py refuses over MAX_REQUEST_MB (default 125) by Content-Length or while streaming, with a 413 JSON answer. read_document reads at most limit + 1 bytes.
+- fastapi 0.115.0 to 0.166.0, starlette 1.10.0 pinned, python-multipart 0.0.12 to 0.0.34 (published multipart DoS fixes); passlib removed (unused).
+- Logs carry no email addresses; Claude provider messages and PDF exceptions go to the log, the user gets a plain sentence.
+Edge cases: spoofed first X-Forwarded-For, short or missing chain, configured header missing, chunked upload with no Content-Length, many IPs against one email, legitimate user asking for a fourth code, re-register double click, existing 413 for a single 20MB slot, unknown Render chain (default chosen so a wrong guess cannot put every user in one bucket in the reported setup).

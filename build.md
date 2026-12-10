@@ -112,3 +112,9 @@
 - frontend/src/api/client.js deleteDraft; frontend/src/pages/AppPage.jsx screen resets delete only drafts, Change service keeps the paid draft
 - Tests: new backend/tests/test_money_leaks.py (18), test_documents.py adjusted; pytest 222 passed on PostgreSQL 16; npm run build passed; eslint shows no new errors in touched files (13 existing remain)
 - Not tested in sandbox: real Paystack verify and webhook, real Claude calls
+
+## 2026-12-10 Phase B: abuse limits (D060)
+- backend/api/deps.py client_ip; backend/api/routes/admin.py GET /admin/client-ip; backend/main.py BodySizeLimit; backend/api/documents.py capped read; backend/api/routes/auth.py per-email code limit; backend/api/routes/register.py resend throttle; logging and generic errors in auth, register, claude.py, assessment.py report; unused imports removed in touched files
+- backend/requirements.txt: fastapi 0.166.0, starlette 1.10.0, python-multipart 0.0.34, passlib removed
+- Tests: new backend/tests/test_abuse_limits.py (8); pytest 230 passed on PostgreSQL 16 with a fresh venv; uvicorn starts, /health 200, oversized request 413; pip-audit now flags only python-jose, ecdsa, python-dotenv, weasyprint (Phase F)
+- Not tested in sandbox: Render's real X-Forwarded-For chain (check GET /admin/client-ip after deploy), Render body limits
