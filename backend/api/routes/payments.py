@@ -13,6 +13,7 @@ import re
 
 from api.deps import get_db, get_current_user, limiter
 from api.models import User, CreditTransaction
+from api.credits import new_expiry
 
 router = APIRouter()
 log    = logging.getLogger(__name__)
@@ -83,7 +84,7 @@ async def _add_credits(
     result = await db.execute(
         update(User)
         .where(and_(User.email == email, User.tenant_id == tenant_id))
-        .values(credits=User.credits + credits, plan=pack)
+        .values(credits=User.credits + credits, plan=pack, credits_expire_at=new_expiry())  # D063
     )
     return result.rowcount
 

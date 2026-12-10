@@ -8,10 +8,14 @@ from datetime import datetime, timedelta, timezone
 from api.deps import get_db, require_admin, client_ip, CLIENT_IP_HEADER, TRUSTED_PROXY_HOPS
 from api.models import User, Assessment, CreditTransaction, EmailAllowlist
 from api.allowlist import normalize_email, is_personal, get_entry, is_revoked
+from api.credits import new_expiry
 
 router = APIRouter()
 
 CREDIT_EXPIRY_DAYS = 365
+
+# Admin counts match what users see in Past Assessments: finished and not deleted (D063)
+_FINISHED = (Assessment.status == "complete", Assessment.deleted_at.is_(None))
 
 
 # ── Schemas ───────────────────────────────────────────────────
@@ -133,6 +137,7 @@ async def get_user(
         select(func.count(Assessment.id)).where(and_(
             Assessment.user_email == email.lower().strip(),
             Assessment.tenant_id  == current_user["tenant_id"],
+            *_FINISHED,
         ))
     )
     assessment_count = count_result.scalar()
@@ -198,7 +203,8 @@ async def adjust_credits(
     updated = await db.execute(
         update(User)
         .where(and_(User.id == user.id, User.credits + body.amount >= 0))
-        .values(credits=User.credits + body.amount)
+        .values(credits=User.credits + body.amount,
+                **({"credits_expire_at": new_expiry()} if body.amount > 0 else {}))   # D063
         .returning(User.credits)
     )
     row = updated.fetchone()
@@ -327,10 +333,10 @@ async def list_assessments(
 ):
     result = await db.execute(
         select(Assessment)
-        .where(Assessment.tenant_id == current_user["tenant_id"])
+        .where(and_(Assessment.tenant_id == current_user["tenant_id"], *_FINISHED))
         .order_by(Assessment.created_at.desc())
-        .limit(min(limit, 200))
-        .offset(offset)
+        .limit(max(1, min(limit, 200)))
+        .offset(max(0, offset))
     )
     rows = result.scalars().all()
 
@@ -365,7 +371,7 @@ async def stats(
         ))
     )
     total_assessments = await db.execute(
-        select(func.count(Assessment.id)).where(Assessment.tenant_id == tenant_id)
+        select(func.count(Assessment.id)).where(and_(Assessment.tenant_id == tenant_id, *_FINISHED))
     )
     total_revenue = await db.execute(
         select(func.sum(CreditTransaction.amount_kobo)).where(and_(

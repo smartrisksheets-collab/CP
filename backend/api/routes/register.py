@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_
+from sqlalchemy import select, and_, update
 from pydantic import BaseModel, Field
 from html import escape
 from datetime import datetime, timedelta, timezone
@@ -10,6 +10,7 @@ import resend
 import os
 
 from api.models import Tenant, User, Registration, CreditTransaction
+from api.credits import new_expiry
 from api.deps import get_db, limiter
 from api.allowlist import normalize_email, is_personal, get_entry
 
@@ -200,8 +201,16 @@ async def verify_email(body: VerifyEmailBody, db: AsyncSession = Depends(get_db)
     # The allowlist entry may have been revoked since the link was sent
     await _check_personal_allowed(db, reg.tenant_id, reg.email)
 
-    # Mark registration verified
-    reg.verified = True
+    # Claim the link atomically: a double click cannot verify twice (D063)
+    claimed = await db.execute(
+        update(Registration)
+        .where(and_(Registration.id == reg.id, Registration.verified == False))  # noqa: E712
+        .values(verified=True)
+        .returning(Registration.id)
+    )
+    if claimed.fetchone() is None:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail="Invalid or already used verification link.")
 
     # Upsert user
     result = await db.execute(
@@ -212,16 +221,20 @@ async def verify_email(body: VerifyEmailBody, db: AsyncSession = Depends(get_db)
     )
     user = result.scalar_one_or_none()
 
+    granted    = 0
+    expires_at = new_expiry()
     if not user:
+        granted = FREE_CREDITS
         user = User(
-            email     = reg.email,
-            tenant_id = reg.tenant_id,
-            name      = reg.name,
-            company   = reg.company,
-            verified  = True,
-            credits   = FREE_CREDITS,
-            plan      = "free",
-            role      = "user",
+            email             = reg.email,
+            tenant_id         = reg.tenant_id,
+            name              = reg.name,
+            company           = reg.company,
+            verified          = True,
+            credits           = FREE_CREDITS,
+            credits_expire_at = expires_at,
+            plan              = "free",
+            role              = "user",
         )
         db.add(user)
     else:
@@ -229,25 +242,28 @@ async def verify_email(body: VerifyEmailBody, db: AsyncSession = Depends(get_db)
         user.name     = reg.name
         user.company  = reg.company
         if user.credits == 0:
-            user.credits = FREE_CREDITS
+            granted = FREE_CREDITS
+            user.credits, user.credits_expire_at = FREE_CREDITS, expires_at
 
     await db.flush()
 
-    # Log free credit transaction
-    expires_at = datetime.now(timezone.utc) + timedelta(days=365)
-    db.add(CreditTransaction(
-        user_email    = reg.email,
-        tenant_id     = reg.tenant_id,
-        pack          = "free",
-        credits_added = FREE_CREDITS,
-        amount_kobo   = 0,
-        expires_at    = expires_at,
-    ))
+    # The ledger records only credits actually granted (D063)
+    if granted:
+        db.add(CreditTransaction(
+            user_email       = reg.email,
+            tenant_id        = reg.tenant_id,
+            pack             = "free",
+            credits_added    = granted,
+            amount_kobo      = 0,
+            transaction_type = "free",
+            expires_at       = expires_at,
+        ))
 
     await db.commit()
 
     return {
         "ok"     : True,
-        "message": f"Email verified. {FREE_CREDITS} free credits added to your account.",
+        "message": (f"Email verified. {granted} free credits added to your account." if granted
+                    else "Email verified."),
         "email"  : reg.email,
     }

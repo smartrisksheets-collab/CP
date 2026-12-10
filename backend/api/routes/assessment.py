@@ -8,12 +8,13 @@ import re
 import unicodedata
 from urllib.parse import quote
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, or_, update
+from sqlalchemy import select, and_, or_, update, func
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone, timedelta
 
 from api.deps import get_db, get_current_user, limiter
+from api.credits import expire_if_due
 from api.models import CreditTransaction, User, Assessment, Tenant
 from api.scoring import compute_all_ratios, normalise_rates, CUTOFF_SCORE
 from api.claude import (extract_figures, extract_rating, extract_cp_terms, generate_narrative, extract_periods,
@@ -73,16 +74,8 @@ async def _get_user(email: str, tenant_id: int, db: AsyncSession) -> User:
 
 
 async def _check_quota(user: User, db: AsyncSession = None) -> None:
-    if (user.credits_expire_at and
-            user.credits_expire_at < datetime.now(timezone.utc) and
-            user.credits > 0 and db is not None):
-        await db.execute(
-            update(User)
-            .where(User.id == user.id)
-            .values(credits=0, credits_expire_at=None)
-        )
-        await db.commit()
-        await db.refresh(user)
+    if db is not None:
+        await expire_if_due(db, user)   # D063: 12 months after the last top-up
 
     if user.credits <= 0:
         raise HTTPException(
@@ -101,7 +94,8 @@ async def _decrement_credits(user: User, db: AsyncSession, assessment_id: int = 
 
     result = await db.execute(
         update(User)
-        .where(and_(User.id == user.id, User.credits > 0))
+        .where(and_(User.id == user.id, User.credits > 0,
+                    or_(User.credits_expire_at.is_(None), User.credits_expire_at > func.now())))
         .values(credits=User.credits - 1)
         .returning(User.credits)
     )
@@ -823,8 +817,8 @@ async def history(
     current_user : dict         = Depends(get_current_user),
     db           : AsyncSession = Depends(get_db),
 ):
-    page_size = min(page_size, 50)
-    offset    = (page - 1) * page_size
+    page_size = max(1, min(page_size, 50))
+    offset    = (max(1, page) - 1) * page_size
 
     result = await db.execute(
         select(Assessment)

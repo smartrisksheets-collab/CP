@@ -55,6 +55,7 @@
 - D060 2026-12-10 Rate-limit IP from the proxy chain, per-email code and email limits, 125MB request cap, fastapi/starlette/multipart upgrade
 - D061 2026-12-10 Admins can disable any user; every credit adjustment logged with reason and actor; no self-grant except superadmin; seed.py local only (0008)
 - D062 2026-12-10 User and AI text escaped in the PDF report and emails; download filename safe for any client name
+- D063 2026-12-10 Credits expire 12 months after the last top-up; ledger types fixed (0009 data migration); deleted assessments leave issuer history; admin counts match users
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -289,3 +290,13 @@ Audit 2026-12-10 (M4, M5). User asked for Phase D.
 - Emails: register and OTP templates html-escape the name and tenant name; RegisterBody limits name to 120 and company to 200 characters.
 - Chosen over escaping at each Paragraph call: one place, and new report sections are covered automatically.
 Edge cases: &, <, >, unclosed tags, Yoruba and other non-Latin-1 names, empty or missing name, quotes and newlines in names, AI text with comparison signs, overrides from the preview screen, assessments saved before this change.
+
+## D063 Credit expiry, ledger types and counts that add up
+Audit 2026-12-10 (engineering 1, 2, 4, 9, X5, X7, L7). User chose on 2026-12-10: enforce expiry, 12 months from the last top-up (over dropping the promise or per-pack expiry).
+- New backend/api/credits.py: new_expiry() = now + 365 days; expire_if_due() zeroes an expired balance atomically, once, and writes an "expiry" ledger row. Called by /quota/status (returns expiresAt) and every credit check; the debit itself also refuses an expired balance.
+- Each top-up (Paystack purchase, free grant, admin addition) sets users.credits_expire_at to now + 365 days for the whole balance.
+- Migration 0009 (data only): pack 'free' rows typed "free", pack 'manual' rows typed "adjustment", users holding credits get credits_expire_at = now + 365 days (clock starts at deploy). Downgrade restores the prior state exactly (nothing wrote credits_expire_at before; post-0008 adjustments carry an actor). Verified on sample rows: upgrade, downgrade, upgrade.
+- verify-email claims the registration atomically (second click 400, no 500), and logs a free grant only when credits were actually added.
+- Issuer history (load_periods) skips periods last written by a deleted assessment. Their previous_figures are not restored (rare; noted).
+- Admin stats, user assessment count and /admin/assessments count only finished, not deleted assessments. Negative page, limit and offset no longer 500.
+Edge cases: two requests expiring at once, 0-credit users (no expiry set), user with no top-up since 0009, purchase after expiry, existing ledger rows, double-click on verify link, deleted vs never-linked periods, running and draft rows in counts.
