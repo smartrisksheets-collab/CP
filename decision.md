@@ -50,9 +50,23 @@
 - D047 2026-11-12 Band labels and benchmarks made exact; no score changes
 - D048 2026-11-12 Model v2.1: Acid-Test full marks above 1.0x
 - D049 2026-11-12 Score table: Benchmark | Result | Band | Score, amber for partial scores, model version under the total
+- D050 2026-11-12 Issuer sector, FI ratios and peer medians, off by default per tenant (fi_mode)
+- D051 2026-11-12 Sector check and suggested sector
+- D052 2026-11-12 Beyond commercial paper: bonds, loans and general reviews on the same 56-point model
+- D053 2026-11-13 Service chooser page and a process per service
+- D054 2026-11-14 Loan service ready for every client on the account
+- D055 2026-11-15 The loan service is for companies only
+- D056 2026-11-15 Change service button: navy outline
+- D057 2026-11-15 The last credit finishes its assessment
 - D058 2026-12-07 PDFs over 20MB are compressed in the browser before upload
 - D059 2026-12-10 Every AI run is paid once: no-draft runs charged, drafts claimed, term reads need credits, payments bound to the payer
 - D060 2026-12-10 Rate-limit IP from the proxy chain, per-email code and email limits, 125MB request cap, fastapi/starlette/multipart upgrade
+- D061 2026-12-10 Admins can disable any user; every credit adjustment logged with reason and actor; no self-grant except superadmin; seed.py local only (0008)
+- D062 2026-12-10 User and AI text escaped in the PDF report and emails; download filename safe for any client name
+- D063 2026-12-10 Credits expire 12 months after the last top-up; ledger types fixed (0009 data migration); deleted assessments leave issuer history; admin counts match users
+- D064 2026-12-10 Hardening: PyJWT, JWT_SECRET required, dead superadmin key path and weasyprint removed, npm audit clean, Vercel security headers, lint at zero errors, CI workflow
+- D065 2026-12-10 Brand: every colour in components comes from CSS variables in index.css, Arial everywhere, Google Fonts and Vite template leftovers removed
+- D066 2026-12-10 User Guide and FAQ rewritten for services, credits, expiry, uploads, data and sign-in; the last credit can still read the terms of its own draft
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -270,3 +284,55 @@ Audit 2026-12-10 (M2, M6, L2, L3). User asked to apply Phase B to dev.
 - fastapi 0.115.0 to 0.166.0, starlette 1.10.0 pinned, python-multipart 0.0.12 to 0.0.34 (published multipart DoS fixes); passlib removed (unused).
 - Logs carry no email addresses; Claude provider messages and PDF exceptions go to the log, the user gets a plain sentence.
 Edge cases: spoofed first X-Forwarded-For, short or missing chain, configured header missing, chunked upload with no Content-Length, many IPs against one email, legitimate user asking for a fourth code, re-register double click, existing 413 for a single 20MB slot, unknown Render chain (default chosen so a wrong guess cannot put every user in one bucket in the reported setup).
+
+## D061 Disable any user, audited credit adjustments, local-only seed
+Audit 2026-12-10 (M7, M8, M9). User asked for Phase C. Admins today: the user (admin) and info@smartrisksheets.com (superadmin), both on assess; production had an empty "localhost" tenant from seed.py, deleted by the user.
+- Migration 0008_user_disable_credit_audit: users.disabled_at, users.disabled_by, credit_transactions.reason, credit_transactions.actor, all nullable, no backfill (existing users stay active; old adjustments have no stored reason).
+- POST /admin/users/disable and /enable (tenant scoped): a disabled user gets 401 on every API call (signed out at once), 403 on request-otp and on verify-otp even with a code sent earlier. Not on self; only a superadmin can change a superadmin; a disabled user cannot be made admin. Data and credits are kept. Allowlist revoke (D031) stays for personal emails.
+- POST /admin/users/credits: reason required (max 500 chars), at most 1000 either way per change, atomic update that cannot go below 0, every change logged (removals included) as transaction_type "adjustment" with reason and actor. An admin cannot add credits to their own account; a superadmin can.
+- seed.py refuses any DATABASE_URL host other than localhost, 127.0.0.1, ::1, db or postgres unless SEED_ALLOW_REMOTE=1.
+- Rejected: server-side token deny list (a per-request user check already exists, so disabled_at takes effect on the next call).
+Edge cases: same email on two tenants, admin disabling self or a superadmin, double disable/enable (409), unknown email (404), code requested before disable, concurrent credit change, negative below zero, empty reason, existing users and ledger rows before 0008.
+
+## D062 Escape user and AI text in the report and emails
+Audit 2026-12-10 (M4, M5). User asked for Phase D.
+- backend/api/report.py: build_pdf wraps the assessment in _SafeAssessment, which XML-escapes every string in client_name, credit_rating, review_date, figures, narrative and history before layout. Layout code keeps its own <b>/<font> markup. Names like "A <b Co" or "Bad </para> Co" no longer break the PDF; <img> and <a> in data show as text instead of embedding server files or links. The saved assessment is not changed.
+- /assessment/report: Content-Disposition built by _content_disposition: ASCII filename (accents dropped, unsafe characters replaced) plus RFC 5987 filename* with the real name, so "Ọlá Foods Ltd" downloads; CR/LF cannot reach the header. PDF errors were made generic in D060.
+- Emails: register and OTP templates html-escape the name and tenant name; RegisterBody limits name to 120 and company to 200 characters.
+- Chosen over escaping at each Paragraph call: one place, and new report sections are covered automatically.
+Edge cases: &, <, >, unclosed tags, Yoruba and other non-Latin-1 names, empty or missing name, quotes and newlines in names, AI text with comparison signs, overrides from the preview screen, assessments saved before this change.
+
+## D063 Credit expiry, ledger types and counts that add up
+Audit 2026-12-10 (engineering 1, 2, 4, 9, X5, X7, L7). User chose on 2026-12-10: enforce expiry, 12 months from the last top-up (over dropping the promise or per-pack expiry).
+- New backend/api/credits.py: new_expiry() = now + 365 days; expire_if_due() zeroes an expired balance atomically, once, and writes an "expiry" ledger row. Called by /quota/status (returns expiresAt) and every credit check; the debit itself also refuses an expired balance.
+- Each top-up (Paystack purchase, free grant, admin addition) sets users.credits_expire_at to now + 365 days for the whole balance.
+- Migration 0009 (data only): pack 'free' rows typed "free", pack 'manual' rows typed "adjustment", users holding credits get credits_expire_at = now + 365 days (clock starts at deploy). Downgrade restores the prior state exactly (nothing wrote credits_expire_at before; post-0008 adjustments carry an actor). Verified on sample rows: upgrade, downgrade, upgrade.
+- verify-email claims the registration atomically (second click 400, no 500), and logs a free grant only when credits were actually added.
+- Issuer history (load_periods) skips periods last written by a deleted assessment. Their previous_figures are not restored (rare; noted).
+- Admin stats, user assessment count and /admin/assessments count only finished, not deleted assessments. Negative page, limit and offset no longer 500.
+Edge cases: two requests expiring at once, 0-credit users (no expiry set), user with no top-up since 0009, purchase after expiry, existing ledger rows, double-click on verify link, deleted vs never-linked periods, running and draft rows in counts.
+
+## D064 Hardening and hygiene
+Audit 2026-12-10 (L1 to L6, engineering 3, 10 to 13, S5, S34, S36 to S38).
+- python-jose replaced by PyJWT 2.15.1 (HS256 pinned, exp checked). Tokens issued before the change still decode, so nobody is signed out. Startup fails if JWT_SECRET is missing instead of signing with an empty key.
+- Removed unused code: SUPERADMIN_KEY header path (require_superadmin), get_tenant_by_hostname in deps.py, _is_allowed in auth.py, PAYSTACK_PUBLIC_KEY in payments.py and Pricing.jsx, components/steps/Extraction.jsx. weasyprint dropped from requirements (ReportLab builds the PDF); reportlab and python-dotenv pinned. pip-audit: no known vulnerabilities.
+- Frontend: npm audit fix (axios 1.22.0, react-router-dom 7.18.7), 0 vulnerabilities. eslint from 20 errors to 0 (3 intentional exhaustive-deps warnings). AuthContext decides loading in its initial state instead of a setState inside the effect.
+- frontend/vercel.json: CSP (frame-ancestors none, object-src none, base-uri and form-action self), X-Frame-Options DENY, nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, HSTS one year. No script-src yet, so the Paystack and pdf.js loading is not at risk; a full CSP is a later step.
+- .github/workflows/ci.yml on pushes and pull requests to dev and main: read-only permissions, actions pinned to commit SHAs, no secrets; backend job runs alembic up, down, up on PostgreSQL 16, imports main and runs pytest; frontend job runs npm ci, lint and build.
+Edge cases: existing sessions across the JWT library swap, short JWT_SECRET (PyJWT warns under 32 bytes), Render start without JWT_SECRET, browsers that block storage, frames embedding the app, Paystack popup and redirect under the new headers, CI with no secrets.
+
+## D065 Brand colours and fonts from index.css only
+Audit 2026-12-10 (engineering, brand rule gap).
+- All 935 hardcoded hex colours in frontend/src (jsx and utils/instruments.js) now use CSS variables. New variables are grouped in :root of frontend/src/index.css (navy family, neutrals, status, accent family, third-party brand). Exact matches reuse existing variables (for example #1F2854 is --primary, #fff is --white).
+- Near-duplicates were merged into one variable: #2C2C2C to --text-dark (#333), #666 to --text-secondary, #888888 to --muted, #E0E0DA to --line, #F0F4FF to --info-bg, #FDECEA to --error-bg, #F1F2F5 to --surface-cool, #F8F8F5/#F8F8F8/#FAFAFA to --surface-soft, #7B4F00 to --amber-text, #4A5A7A to --navy-muted, #A0AEC0 to --slate-light, #E24B4A to --danger, #C0392B to --error, #F0FAF7/#EAF7EF/#F0FDF4 to --accent-tint. Shifts are a few points of lightness at most.
+- TenantContext.jsx keeps its hex fallbacks: it sets --primary and --accent itself, so a var() fallback there would point at itself.
+- Fonts: Playfair Display, DM Sans and Georgia replaced by Arial (Login, Register, Pricing); the Google Fonts link removed from frontend/index.html (also one less third-party request).
+- Removed unused Vite template files: src/App.css, src/assets/react.svg, vite.svg, hero.png. pdfCompress.js keeps #fff (canvas fill, not CSS).
+Edge cases: tenant colour overrides (still set on :root at runtime and picked up by every var()), Lucide icon color props (stroke="var(--x)" checked in Chromium and already used in the app), inline style changes in hover handlers, colours sent outside CSS (none found: no canvas, print window or API payload uses them).
+
+## D066 User Guide matches the app; last credit can read its terms
+User request 2026-12-10: rewrite the User Guide to match the updates.
+- UserGuidePage and FaqContent in frontend/src/pages/AppPage.jsx: the steps follow the tenant's setup (service chooser, loan facility request and the 3-year history slots only where switched on); new Credits section (one credit when statements are read, refund on failure, no charge for terms, edits or re-downloads, expiry 12 months after the last purchase) and Uploads, Your Data and Sign-in section (PDF only, 20MB browser compression, PDFs not stored, what is saved, 10-minute codes, 3 per 15 minutes, 60-minute idle sign-out). Wrong statements removed: documents "not retained after your session ends" (assessments are saved), "Starter and above" preview gate (everyone can Preview & Edit), Prior Year Revenue "only manual" (it is read from the comparative column). No em dashes in the rewritten copy.
+- Regression from D059 found while checking the copy: /assessment/extract-cp and /extract-terms refused a user whose last credit had just paid for the statements. New _check_terms_access in backend/api/routes/assessment.py allows the read when the balance is above 0 or the user has their own draft (same tenant, not deleted) touched in the last 24 hours.
+- Module sections (user request the same day), each shown only where it applies: Corporate Bonds and Notes, Loans and Facilities: Repayment Check, General Review: Health Report (instrument_mode on), Issuer History and 3-Year Trend (history_mode on), Financial Institutions: FI Ratios (fi_mode on), Admin Panel (admin and superadmin only). Wording taken from D037 to D044, D050 to D055 and D061.
+Edge cases: last credit, stale draft (over 24 hours), deleted draft, same email in another tenant, expired balance, tenants with services, history or FI off, a user who is not an admin.

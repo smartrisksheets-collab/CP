@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, update, func
-from jose import jwt
+import jwt
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -12,12 +12,13 @@ import hmac
 from fastapi import Request
 from api.models import Tenant, User, OTP
 from api.allowlist import is_revoked
-from api.deps import get_db, get_current_user, JWT_SECRET, JWT_ALGORITHM, limiter
+from api.deps import get_db, get_current_user, DISABLED_MSG, JWT_SECRET, JWT_ALGORITHM, limiter
 
 router = APIRouter()
 
 import hashlib
 import logging
+from html import escape
 
 log = logging.getLogger(__name__)
 
@@ -61,21 +62,6 @@ def _create_jwt(email: str, tenant_id: int, ttl_seconds: int) -> str:
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
-def _is_allowed(tenant: Tenant, email: str) -> bool:
-    email = email.lower().strip()
-    allowed_emails  = [e.lower() for e in (tenant.allowed_emails  or [])]
-    allowed_domains = [d.lower() for d in (tenant.allowed_domains or [])]
-
-    if "*" in allowed_domains:
-        return True
-
-    if email in allowed_emails:
-        return True
-
-    domain = email.split("@")[-1] if "@" in email else ""
-    return domain in allowed_domains
-
-
 async def _send_otp_email(email: str, otp: str, tenant_name: str):
     try:
         resend.Emails.send({
@@ -84,7 +70,7 @@ async def _send_otp_email(email: str, otp: str, tenant_name: str):
             "subject": f"Your {tenant_name} verification code",
             "html"   : f"""
                 <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:32px;">
-                    <h2 style="color:#1F2854;margin-bottom:8px;">{tenant_name}</h2>
+                    <h2 style="color:#1F2854;margin-bottom:8px;">{escape(tenant_name)}</h2>
                     <p style="color:#5A5A5A;font-size:14px;margin-bottom:24px;">
                         Your verification code is:
                     </p>
@@ -144,6 +130,8 @@ async def request_otp(request: Request, body: OTPRequestBody, db: AsyncSession =
         )
     if await is_revoked(db, tenant.id, existing_user.email):
         raise HTTPException(status_code=403, detail=REVOKED_MSG)
+    if existing_user.disabled_at is not None:
+        raise HTTPException(status_code=403, detail=DISABLED_MSG)
 
     # 3b. Per-account limit, independent of IP (D060): at most OTP_MAX_PER_WINDOW codes in
     # OTP_WINDOW_MINUTES, so guessing stays bounded (5 tries per code) whatever the rate limiter sees
@@ -246,6 +234,9 @@ async def verify_otp(request: Request, body: OTPVerifyBody, db: AsyncSession = D
         ))
     )
     user = result.scalar_one_or_none()
+    # A code sent before an admin disabled the account must not log in (D061)
+    if user is not None and user.disabled_at is not None:
+        raise HTTPException(status_code=403, detail=DISABLED_MSG)
     if not user:
         user = User(email=body.email.lower(), tenant_id=tenant.id)
         db.add(user)

@@ -25,9 +25,9 @@ const FIELDS = [
 ];
 
 const SOURCE = {
-  upload     : { text: "Uploaded",    bg: "#EEF4FF", fg: "#1A5276" },
-  comparative: { text: "Comparative", bg: "#EEF4FF", fg: "#1A5276" },
-  stored     : { text: "Stored",      bg: "#F1EFE8", fg: "#5F5E5A" },
+  upload     : { text: "Uploaded",    bg: "var(--info-bg)", fg: "var(--info)" },
+  comparative: { text: "Comparative", bg: "var(--info-bg)", fg: "var(--info)" },
+  stored     : { text: "Stored",      bg: "var(--warm-bg)", fg: "var(--text-warm)" },
 };
 
 const num = (v) => (v === "" || v === null || v === undefined ? null : parseFloat(v));
@@ -44,26 +44,26 @@ export default function HistoryEditor({ figures, onChange }) {
   const remove = (i) => setHist({ periods: periods.filter((_, j) => j !== i) });
 
   const css = {
-    card : { background:"#fff", border:"1px solid #E0E0E0", borderRadius:8, padding:20, marginBottom:16 },
-    title: { fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid #F0F0F0" },
-    label: { fontSize:12, color:"#5A5A5A", display:"block", marginBottom:4 },
-    input: { width:"100%", padding:"7px 8px", fontSize:12, border:"1px solid #9DBFEA", background:"#EEF4FF", borderRadius:6, fontFamily:"Arial,sans-serif", color:"#1F2854", boxSizing:"border-box", textAlign:"right" },
-    plain: { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, fontFamily:"Arial,sans-serif", color:"#1F2854", boxSizing:"border-box" },
-    th   : { fontSize:11, color:"#5A5A5A", padding:"6px", textAlign:"right", verticalAlign:"bottom", minWidth:130 },
+    card : { background:"var(--white)", border:"1px solid var(--line)", borderRadius:8, padding:20, marginBottom:16 },
+    title: { fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid var(--chip-bg)" },
+    label: { fontSize:12, color:"var(--text-secondary)", display:"block", marginBottom:4 },
+    input: { width:"100%", padding:"7px 8px", fontSize:12, border:"1px solid var(--info-border)", background:"var(--info-bg)", borderRadius:6, fontFamily:"Arial,sans-serif", color:"var(--primary)", boxSizing:"border-box", textAlign:"right" },
+    plain: { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, fontFamily:"Arial,sans-serif", color:"var(--primary)", boxSizing:"border-box" },
+    th   : { fontSize:11, color:"var(--text-secondary)", padding:"6px", textAlign:"right", verticalAlign:"bottom", minWidth:130 },
     td   : { padding:"3px 6px" },
-    name : { fontSize:12, color:"#1F2854", padding:"3px 6px", whiteSpace:"nowrap" },
+    name : { fontSize:12, color:"var(--primary)", padding:"3px 6px", whiteSpace:"nowrap" },
   };
   const restated = (hist.extractionNotes || []).filter((n) => n.type === "restatement");
 
   return (
     <div style={css.card}>
-      <div style={css.title}>Prior Years &amp; Interim <span style={{ fontWeight:"normal", fontSize:11, color:"#888" }}>(3-year trend; does not change the score)</span></div>
+      <div style={css.title}>Prior Years &amp; Interim <span style={{ fontWeight:"normal", fontSize:11, color:"var(--muted)" }}>(3-year trend; does not change the score)</span></div>
 
       {(hist.warnings || []).map((w) => (
-        <div key={w} style={{ padding:"8px 12px", borderRadius:6, fontSize:12, background:"#FEF6E7", color:"#7A4F00", border:"1px solid #F0C060", marginBottom:8 }}>{w}</div>
+        <div key={w} style={{ padding:"8px 12px", borderRadius:6, fontSize:12, background:"var(--score-part-bg)", color:"var(--amber-text)", border:"1px solid var(--amber-border)", marginBottom:8 }}>{w}</div>
       ))}
       {restated.map((n) => (
-        <div key={n.period} style={{ padding:"8px 12px", borderRadius:6, fontSize:12, background:"#FEF6E7", color:"#7A4F00", border:"1px solid #F0C060", marginBottom:8 }}>
+        <div key={n.period} style={{ padding:"8px 12px", borderRadius:6, fontSize:12, background:"var(--score-part-bg)", color:"var(--amber-text)", border:"1px solid var(--amber-border)", marginBottom:8 }}>
           <strong>{n.period} figures differ between documents</strong> ({n.differences.map((d) => `${d.field} ${d.pct > 0 ? "+" : ""}${d.pct}%`).join(", ")}). The newer audited figures are shown below.
         </div>
       ))}
@@ -95,11 +95,11 @@ export default function HistoryEditor({ figures, onChange }) {
       </div>
 
       {!hist.fy0PeriodEnd && (
-        <div style={{ fontSize:12, color:"#854F0B", marginBottom:12 }}>Enter the year end of the scored statement so earlier years can be lined up.</div>
+        <div style={{ fontSize:12, color:"var(--warning)", marginBottom:12 }}>Enter the year end of the scored statement so earlier years can be lined up.</div>
       )}
 
       {periods.length === 0 ? (
-        <div style={{ fontSize:13, color:"#888" }}>No prior years were found. Upload an older audited statement on the Upload step, or add the RC number of an issuer assessed before.</div>
+        <div style={{ fontSize:13, color:"var(--muted)" }}>No prior years were found. Upload an older audited statement on the Upload step, or add the RC number of an issuer assessed before.</div>
       ) : (
         <div style={{ overflowX:"auto" }}>
           <table style={{ borderCollapse:"collapse", width:"100%" }}>
@@ -109,19 +109,19 @@ export default function HistoryEditor({ figures, onChange }) {
                 {periods.map((p, i) => {
                   const src = SOURCE[p.source] || SOURCE.upload;
                   return (
-                    <th key={`${p.periodEnd}-${p.periodMonths}`} style={{ ...css.th, background: Number(p.periodMonths) < 12 ? "#FFF8E1" : "transparent" }}>
-                      <div style={{ fontSize:13, color:"#1F2854", fontWeight:"bold" }}>{periodLabel(p)}</div>
+                    <th key={`${p.periodEnd}-${p.periodMonths}`} style={{ ...css.th, background: Number(p.periodMonths) < 12 ? "var(--amber-bg)" : "transparent" }}>
+                      <div style={{ fontSize:13, color:"var(--primary)", fontWeight:"bold" }}>{periodLabel(p)}</div>
                       <div style={{ display:"flex", gap:4, justifyContent:"flex-end", alignItems:"center", marginTop:4, flexWrap:"wrap" }}>
                         <span style={{ fontSize:10, padding:"1px 6px", borderRadius:999, background:src.bg, color:src.fg }}>{src.text}</span>
                         <select aria-label={`${periodLabel(p)} audited`} value={p.audited === false ? "no" : p.audited ? "yes" : "unknown"}
                           onChange={(e) => setPeriod(i, { audited: e.target.value === "yes" ? true : e.target.value === "no" ? false : null })}
-                          style={{ fontSize:10, padding:"1px 2px", border:"1px solid #D8D8D8", borderRadius:4 }}>
+                          style={{ fontSize:10, padding:"1px 2px", border:"1px solid var(--input-border)", borderRadius:4 }}>
                           <option value="yes">Audited</option>
                           <option value="no">Unaudited</option>
                           <option value="unknown">Unknown</option>
                         </select>
                         <button type="button" onClick={() => remove(i)} aria-label={`Remove ${periodLabel(p)}`}
-                          style={{ fontSize:14, lineHeight:1, background:"none", border:"none", cursor:"pointer", color:"#A32D2D", padding:"2px 4px" }}>×</button>
+                          style={{ fontSize:14, lineHeight:1, background:"none", border:"none", cursor:"pointer", color:"var(--error)", padding:"2px 4px" }}>×</button>
                       </div>
                     </th>
                   );
@@ -133,7 +133,7 @@ export default function HistoryEditor({ figures, onChange }) {
                 <tr key={key}>
                   <td style={css.name}>{label}</td>
                   {periods.map((p, i) => (
-                    <td key={`${p.periodEnd}-${p.periodMonths}`} style={{ ...css.td, background: Number(p.periodMonths) < 12 ? "#FFF8E1" : "transparent" }}>
+                    <td key={`${p.periodEnd}-${p.periodMonths}`} style={{ ...css.td, background: Number(p.periodMonths) < 12 ? "var(--amber-bg)" : "transparent" }}>
                       <input type="number" aria-label={`${label} ${periodLabel(p)}`} style={css.input}
                         value={p.figures?.[key] ?? ""} onChange={(e) => setFig(i, key, e.target.value)} />
                     </td>
@@ -144,10 +144,10 @@ export default function HistoryEditor({ figures, onChange }) {
                 <td style={{ ...css.name, paddingTop:10 }}>One-off item (excluded from trend)</td>
                 {periods.map((p, i) => (
                   <td key={`${p.periodEnd}-${p.periodMonths}`} style={{ ...css.td, paddingTop:10 }}>
-                    <input type="number" aria-label={`One-off item ${periodLabel(p)}`} placeholder="0" style={{ ...css.input, background:"#fff", borderColor:"#D8D8D8" }}
+                    <input type="number" aria-label={`One-off item ${periodLabel(p)}`} placeholder="0" style={{ ...css.input, background:"var(--white)", borderColor:"var(--input-border)" }}
                       value={p.oneOff?.amount ?? ""} onChange={(e) => setOneOff(i, "amount", e.target.value)} />
                     {p.oneOff?.amount ? (
-                      <input aria-label={`One-off reason ${periodLabel(p)}`} placeholder="Reason (required)" style={{ ...css.input, background:"#fff", borderColor:"#D8D8D8", textAlign:"left", marginTop:4 }}
+                      <input aria-label={`One-off reason ${periodLabel(p)}`} placeholder="Reason (required)" style={{ ...css.input, background:"var(--white)", borderColor:"var(--input-border)", textAlign:"left", marginTop:4 }}
                         value={p.oneOff?.reason || ""} onChange={(e) => setOneOff(i, "reason", e.target.value)} />
                     ) : null}
                   </td>
@@ -157,7 +157,7 @@ export default function HistoryEditor({ figures, onChange }) {
           </table>
         </div>
       )}
-      <div style={{ fontSize:11, color:"#888", marginTop:8 }}>
+      <div style={{ fontSize:11, color:"var(--muted)", marginTop:8 }}>
         Company (standalone) figures. Half-years are shaded and are only compared with the same half of the year before. Stored years come from earlier assessments of this issuer on this account.
       </div>
     </div>

@@ -203,6 +203,23 @@ def test_cp_terms_need_credits_but_cost_none(c):
     assert _credits(c) == 2
 
 
+def test_last_credit_still_reads_the_terms(c):
+    """The statements took the last credit; the terms step of that paid draft must still work."""
+    files = [("cp_terms_pdf", PDF)]
+    _run(_sql("UPDATE users SET credits = 1 WHERE email = :e AND tenant_id = :t", e=USER, t=c.ids[HOST]))
+    assert _extract(c).status_code == 200
+    assert _credits(c) == 0
+    assert c.post("/assessment/extract-cp", files=files, headers=_auth(c)).status_code == 200
+    # a stale draft, a deleted draft or another tenant's draft does not open the door
+    _run(_sql("UPDATE assessments SET created_at = now() - interval '2 days', updated_at = NULL"))
+    assert c.post("/assessment/extract-cp", files=files, headers=_auth(c)).status_code == 402
+    _run(_sql("UPDATE assessments SET created_at = now(), deleted_at = now()"))
+    assert c.post("/assessment/extract-cp", files=files, headers=_auth(c)).status_code == 402
+    _run(_sql("UPDATE assessments SET deleted_at = NULL"))
+    assert c.post("/assessment/extract-cp", files=files, headers=_auth(c, USER, HOST_B)).status_code == 402
+    assert _credits(c) == 0
+
+
 # ── Delete ────────────────────────────────────────────────────
 def test_draft_only_delete_keeps_finished_assessments(c):
     aid = c.post("/assessment/run", json=_run_body(), headers=_auth(c)).json()["assessmentId"]

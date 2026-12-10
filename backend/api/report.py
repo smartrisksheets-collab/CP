@@ -21,6 +21,7 @@ from api.repayment import repayment_check
 # ── Unicode font (for ₦ and other non-Latin-1 chars) ──────────
 import os as _os
 import re
+from xml.sax.saxutils import escape as xml_escape
 from reportlab.pdfbase import pdfmetrics as _pm
 from reportlab.pdfbase.ttfonts import TTFont as _TTF
 
@@ -544,7 +545,7 @@ def _repayment_section(check, ST):
     if check.get("status") != "ok":
         E += [Paragraph(check.get("message", "Not enough facility terms to run the check."), ST["r_val"]), Spacer(1, 6)]
         return E
-    fac, fy = check["facility"], check["firstYear"]
+    fy = check["firstYear"]
     cur = "\u20a6" if _HAS_UNIFONT else "NGN "
     E.append(Paragraph(
         f"Overall: <b>{check['overall']}</b>. The facility's payments in its first 12 months "
@@ -1021,7 +1022,36 @@ def _build_elements(assessment: Assessment):
 
 
 # ── Public entry point ─────────────────────────────────────────
+# ── Text safety (D062) ────────────────────────────────────────
+# ReportLab Paragraph text is markup: a stray "<" in a client name or AI sentence breaks
+# the PDF, and tags such as <img> or <a> would be obeyed. Every string that comes from a
+# user or the AI is escaped once here; the layout code adds its own markup around it.
+_USER_FIELDS = ("client_name", "credit_rating", "review_date", "figures", "narrative", "history")
+
+
+def _escape_all(value):
+    if isinstance(value, str):
+        return xml_escape(value)
+    if isinstance(value, dict):
+        return {k: _escape_all(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_escape_all(v) for v in value]
+    return value
+
+
+class _SafeAssessment:
+    """Read-only view of an assessment with user and AI text escaped for ReportLab."""
+    def __init__(self, assessment):
+        self._a = assessment
+        for name in _USER_FIELDS:
+            setattr(self, name, _escape_all(getattr(assessment, name, None)))
+
+    def __getattr__(self, name):
+        return getattr(self._a, name)
+
+
 def build_pdf(assessment: Assessment) -> bytes:
+    assessment = _SafeAssessment(assessment)
     if not REPORTLAB_AVAILABLE:
         raise RuntimeError(
             "PDF generation unavailable: reportlab is not installed. "

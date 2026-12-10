@@ -1,5 +1,7 @@
 import asyncio
+import os
 from sqlalchemy import inspect, select
+from sqlalchemy.engine import make_url
 from api.db import SessionLocal, engine
 from api.models import Tenant
 from dotenv import load_dotenv
@@ -73,7 +75,22 @@ TENANTS = [
 ]
 
 
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1", "db", "postgres")
+
+
+def _require_local_database() -> None:
+    """seed.py writes development tenants (including an open "localhost" one) and must never
+    touch Supabase or any shared database (D061). SEED_ALLOW_REMOTE=1 overrides it."""
+    if os.getenv("SEED_ALLOW_REMOTE") == "1":
+        return
+    host = (make_url(os.getenv("DATABASE_URL", "")).host or "").lower()
+    if host not in LOCAL_HOSTS:
+        raise SystemExit(f"Refusing to seed a non-local database ({host or 'unknown host'}). "
+                         "seed.py is for local development only.")
+
+
 async def seed():
+    _require_local_database()
     # Tables come from Alembic; stop early with a clear message if they are missing
     async with engine.connect() as conn:
         has_schema = await conn.run_sync(lambda c: inspect(c).has_table("alembic_version"))

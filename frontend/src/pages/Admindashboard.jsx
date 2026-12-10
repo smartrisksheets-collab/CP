@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useIsMobile } from "../hooks/useBreakpoint.js";
 import { Users, ArrowLeft, Plus, Shield, RefreshCw, Loader, Mail, Ban, RotateCcw, X } from "lucide-react";
 import {
-  errorMessage, adminGetUsers, adminGetStats, adminAdjustCredits, adminSetRole,
+  errorMessage, adminGetUsers, adminGetStats, adminAdjustCredits, adminSetRole, adminSetDisabled,
   adminGetAllowlist, adminAddAllowlist, adminRevokeAllowlist,
 } from "../api/client.js";
 
@@ -57,7 +57,7 @@ function ConfirmModal({ confirm, busy, error, onCancel, onConfirm, isMobile }) {
   );
 }
 
-function UsersTable({ users, currentEmail, onOpen, onCredits, onRole }) {
+function UsersTable({ users, currentEmail, currentRole, onOpen, onCredits, onRole, onAccess }) {
   return (
     <div style={css.card}>
       <div className="sr-table-scroll">
@@ -87,6 +87,7 @@ function UsersTable({ users, currentEmail, onOpen, onCredits, onRole }) {
                 <td style={css.td}>
                   <span className={ROLE_PILL[u.role] || "sr-pill"}>{u.role}</span>
                   {u.accessRevoked && <span className="sr-pill sr-pill-error" style={{ marginLeft:6 }}>revoked</span>}
+                  {u.disabled && <span className="sr-pill sr-pill-error" style={{ marginLeft:6 }} title={`Disabled by ${u.disabledBy || "—"}`}>disabled</span>}
                 </td>
                 <td style={css.td}>
                   <span style={{ color: u.verified ? "var(--score-full)" : "var(--error)", fontSize:12 }}>{u.verified ? "✓" : "✗"}</span>
@@ -97,7 +98,7 @@ function UsersTable({ users, currentEmail, onOpen, onCredits, onRole }) {
                     <button style={css.btn("var(--score-full)")} onClick={() => onCredits(u)}>
                       <Plus size={11} /> Credits
                     </button>
-                    {u.role === "user" && u.email !== currentEmail && !u.accessRevoked && (
+                    {u.role === "user" && u.email !== currentEmail && !u.accessRevoked && !u.disabled && (
                       <button style={css.btn("var(--primary)")} onClick={() => onRole(u, "admin")}>
                         <Shield size={11} /> Make Admin
                       </button>
@@ -106,6 +107,15 @@ function UsersTable({ users, currentEmail, onOpen, onCredits, onRole }) {
                       <button style={css.btn("var(--error)")} onClick={() => onRole(u, "user")}>
                         Revoke Admin
                       </button>
+                    )}
+                    {u.email !== currentEmail && (u.role !== "superadmin" || currentRole === "superadmin") && (
+                      u.disabled
+                        ? <button style={css.btn("var(--primary)")} onClick={() => onAccess(u, false)}>
+                            <RotateCcw size={11} /> Enable
+                          </button>
+                        : <button style={css.btn("var(--error)")} onClick={() => onAccess(u, true)}>
+                            <Ban size={11} /> Disable
+                          </button>
                     )}
                   </div>
                 </td>
@@ -291,6 +301,15 @@ export default function AdminDashboard() {
           run: () => adminSetRole(u.email, "user").then(loadData) });
   }
 
+  function askAccess(u, disable) {
+    setConfirmErr("");
+    setConfirm(disable
+      ? { title:"Disable user?", body:`${u.email} will be signed out and blocked from logging in. Their assessments and credits are kept. You can enable them again later.`, action:"Disable",
+          run: () => adminSetDisabled(u.email, true).then(loadData) }
+      : { title:"Enable user?", body:`${u.email} will be able to sign in again.`, action:"Enable",
+          run: () => adminSetDisabled(u.email, false).then(loadData) });
+  }
+
   function askRevoke(entry) {
     setConfirmErr("");
     setConfirm({
@@ -378,9 +397,11 @@ export default function AdminDashboard() {
           <UsersTable
             users={users}
             currentEmail={user?.email}
+            currentRole={user?.role}
             onOpen={setUserModal}
             onCredits={(u) => { setAdjustModal(u); setAdjustAmt(""); setAdjustReason(""); setAdjustErr(""); }}
             onRole={askRole}
+            onAccess={askAccess}
           />
         )}
 

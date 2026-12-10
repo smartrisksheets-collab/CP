@@ -28,6 +28,54 @@ input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
   --info-border  : #9DBFEA;
   --header-text  : #cccccc;
   --header-border: #3a4a7a;
+
+  /* Navy family */
+  --ink          : #1A1A2E;
+  --primary-dark : #1A2347;
+  --primary-soft : #2E3F6E;
+  --primary-muted: #7A8DB8;
+  --navy-muted   : #5A6A8A;
+  --primary-line : #C8D0E0;
+  --primary-tint : #EEF1F7;
+
+  /* Neutrals */
+  --text-dark    : #333333;
+  --text-warm    : #5F5E5A;
+  --grey         : #999999;
+  --grey-mid     : #AAAAAA;
+  --border-strong: #D0D0D0;
+  --line         : #E0E0E0;
+  --surface-cool : #F5F6F8;
+  --surface-soft : #F9F9F7;
+  --slate        : #6B7280;
+  --slate-light  : #9CA3AF;
+  --slate-border : #D1D5DB;
+  --slate-bg     : #F3F4F6;
+  --warm-bg      : #F1EFE8;
+  --warm-border  : #E5E0D5;
+  --warm-tint    : #F9F6EF;
+
+  /* Status */
+  --error-text   : #791F1F;
+  --error-border : #F09595;
+  --danger       : #DC2626;
+  --danger-light : #F87171;
+  --amber        : #D4820A;
+  --amber-text   : #7A4F00;
+  --amber-border : #F0C060;
+  --amber-bright : #FFD54F;
+  --amber-bg     : #FFF8E1;
+  --amber-tint   : #FFFBF0;
+  --success-bright: #27AE60;
+  --success-border: #97C459;
+
+  /* Accent family */
+  --accent-dark  : #065F46;
+  --accent-border: #6EE7B7;
+  --accent-tint  : #ECFDF5;
+
+  /* Third-party brand */
+  --whatsapp     : #25D366;
 }
 
 body {

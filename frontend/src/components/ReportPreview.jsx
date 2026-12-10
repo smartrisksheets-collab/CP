@@ -47,16 +47,16 @@ export default function ReportPreview({ assessmentId, narrative, clientInfo, sco
 
   const css = {
     overlay : { position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 },
-    box     : { background:"#fff", borderRadius:12, width:"100%", maxWidth:720, maxHeight:"90vh", display:"flex", flexDirection:"column", boxShadow:"0 24px 80px rgba(0,0,0,0.3)" },
-    header  : { padding:"20px 24px", borderBottom:"1px solid #E0E0E0", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 },
+    box     : { background:"var(--white)", borderRadius:12, width:"100%", maxWidth:720, maxHeight:"90vh", display:"flex", flexDirection:"column", boxShadow:"0 24px 80px rgba(0,0,0,0.3)" },
+    header  : { padding:"20px 24px", borderBottom:"1px solid var(--line)", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 },
     body    : { overflowY:"auto", padding:"20px 24px", flex:1 },
-    footer  : { padding:"16px 24px", borderTop:"1px solid #E0E0E0", display:"flex", gap:10, justifyContent:"flex-end", flexShrink:0 },
+    footer  : { padding:"16px 24px", borderTop:"1px solid var(--line)", display:"flex", gap:10, justifyContent:"flex-end", flexShrink:0 },
     section : { marginBottom:20 },
-    label   : { fontSize:12, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:6, display:"flex", alignItems:"center", gap:8 },
-    select  : { fontSize:12, padding:"4px 8px", border:"1px solid #D0D0D0", borderRadius:5, color:"#1F2854", background:"#fff", cursor:"pointer" },
-    textarea: { width:"100%", padding:"10px 12px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, color:"#1F2854", fontFamily:"Arial,sans-serif", lineHeight:1.65, resize:"vertical", minHeight:90, boxSizing:"border-box" },
-    btnGhost: { padding:"9px 18px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#1F2854", fontFamily:"Arial,sans-serif" },
-    btnAccent:{ padding:"9px 18px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--accent)", background:"var(--accent)", color:"#fff", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", gap:6 },
+    label   : { fontSize:12, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:6, display:"flex", alignItems:"center", gap:8 },
+    select  : { fontSize:12, padding:"4px 8px", border:"1px solid var(--border-strong)", borderRadius:5, color:"var(--primary)", background:"var(--white)", cursor:"pointer" },
+    textarea: { width:"100%", padding:"10px 12px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, color:"var(--primary)", fontFamily:"Arial,sans-serif", lineHeight:1.65, resize:"vertical", minHeight:90, boxSizing:"border-box" },
+    btnGhost: { padding:"9px 18px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--primary)", fontFamily:"Arial,sans-serif" },
+    btnAccent:{ padding:"9px 18px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--accent)", background:"var(--accent)", color:"var(--white)", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", gap:6 },
   };
 
   const eligible = scoreResult?.eligible;
@@ -70,23 +70,23 @@ export default function ReportPreview({ assessmentId, narrative, clientInfo, sco
         <div style={css.header}>
           <div>
             <div style={{ fontSize:16, fontWeight:"bold", color:"var(--primary)" }}>Preview & Edit Report</div>
-            <div style={{ fontSize:12, color:"#888", marginTop:2 }}>
+            <div style={{ fontSize:12, color:"var(--muted)", marginTop:2 }}>
               {clientInfo.clientName} &nbsp;·&nbsp; Score: {score}/56 &nbsp;·&nbsp;
               {scoreResult?.health
-                ? <span style={{ color:"#1F2854", fontWeight:"bold" }}>Health {scoreResult.health.pct}% · {scoreResult.health.rating}</span>
-                : <span style={{ color: eligible ? "#1E7E34" : "#A32D2D", fontWeight:"bold" }}>
+                ? <span style={{ color:"var(--primary)", fontWeight:"bold" }}>Health {scoreResult.health.pct}% · {scoreResult.health.rating}</span>
+                : <span style={{ color: eligible ? "var(--score-full)" : "var(--error)", fontWeight:"bold" }}>
                     {eligible ? "Meets Threshold" : "Below Threshold"}
                   </span>}
             </div>
           </div>
-          <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", color:"#888" }}>
+          <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", color:"var(--muted)" }}>
             <X size={20} />
           </button>
         </div>
 
         {/* Body — editable sections */}
         <div style={css.body}>
-          <div style={{ fontSize:12, color:"#888", marginBottom:16, padding:"8px 12px", background:"#F5F5F2", borderRadius:6 }}>
+          <div style={{ fontSize:12, color:"var(--muted)", marginBottom:16, padding:"8px 12px", background:"var(--bg)", borderRadius:6 }}>
             Edit the narrative sections below before exporting. Changes are for this export only — they do not update the saved assessment.
           </div>
 
@@ -119,11 +119,11 @@ export default function ReportPreview({ assessmentId, narrative, clientInfo, sco
         {/* Footer */}
         <div style={css.footer}>
           {error && (
-            <div style={{ fontSize:12, color:"#791F1F", alignSelf:"center", flex:1 }}>{error}</div>
+            <div style={{ fontSize:12, color:"var(--error-text)", alignSelf:"center", flex:1 }}>{error}</div>
           )}
           <button style={css.btnGhost} onClick={onClose}>Cancel</button>
           <button style={css.btnGhost} onClick={() => { onSave?.(edited); onClose(); }}
-            style={{ ...css.btnGhost, borderColor:"#1F2854", color:"#1F2854" }}>
+            style={{ ...css.btnGhost, borderColor:"var(--primary)", color:"var(--primary)" }}>
             Save
           </button>
           <button style={css.btnAccent} onClick={handleDownload} disabled={downloading}>

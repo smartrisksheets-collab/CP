@@ -67,12 +67,12 @@ const BLANK_CP = {
 
 // ── Styles (match existing step styles) ─────────────────────
 const css = {
-  card   : { background:"#fff", border:"1px solid #E0E0E0", borderRadius:8, padding:20, marginBottom:16 },
-  title  : { fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid #F0F0F0" },
-  label  : { fontSize:12, color:"#5A5A5A", display:"block", marginBottom:4 },
-  input  : { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, background:"#fff", color:"#1F2854", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
-  zone   : (hover) => ({ border:`2px dashed ${hover ? "var(--accent)" : "#D0D0D0"}`, borderRadius:8, padding:"28px 16px", textAlign:"center", cursor:"pointer", background: hover ? "#F8F8F5" : "transparent", transition:"all 0.15s" }),
-  done   : { padding:"10px 14px", borderRadius:6, fontSize:13, background:"#EAF3DE", color:"#27500A", border:"1px solid #97C459", display:"flex", alignItems:"center", justifyContent:"space-between" },
+  card   : { background:"var(--white)", border:"1px solid var(--line)", borderRadius:8, padding:20, marginBottom:16 },
+  title  : { fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid var(--chip-bg)" },
+  label  : { fontSize:12, color:"var(--text-secondary)", display:"block", marginBottom:4 },
+  input  : { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, background:"var(--white)", color:"var(--primary)", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
+  zone   : (hover) => ({ border:`2px dashed ${hover ? "var(--accent)" : "var(--border-strong)"}`, borderRadius:8, padding:"28px 16px", textAlign:"center", cursor:"pointer", background: hover ? "var(--surface-soft)" : "transparent", transition:"all 0.15s" }),
+  done   : { padding:"10px 14px", borderRadius:6, fontSize:13, background:"var(--success-bg)", color:"var(--success)", border:"1px solid var(--success-border)", display:"flex", alignItems:"center", justifyContent:"space-between" },
   grid2  : { display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 },
   grid3  : { display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12 },
 };
@@ -156,20 +156,20 @@ export default function CPTerms({ figures, onFiguresChange, onBack, onNext, clie
     <div>
       {clientName && (
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
-          <span style={{ fontSize:13, color:"#5A5A5A" }}>Client: <strong style={{ color:"#1F2854" }}>{clientName.replace(/\b\w/g, c => c.toUpperCase())}</strong></span>
-          <span style={{ fontSize:12, color:"#888", border:"1px solid #E0E0E0", borderRadius:20, padding:"3px 12px" }}>Optional — skip if not applicable</span>
+          <span style={{ fontSize:13, color:"var(--text-secondary)" }}>Client: <strong style={{ color:"var(--primary)" }}>{clientName.replace(/\b\w/g, c => c.toUpperCase())}</strong></span>
+          <span style={{ fontSize:12, color:"var(--muted)", border:"1px solid var(--line)", borderRadius:20, padding:"3px 12px" }}>Optional — skip if not applicable</span>
         </div>
       )}
-      <div style={{ fontSize:13, color:"#5A5A5A", marginBottom:14 }}>
+      <div style={{ fontSize:13, color:"var(--text-secondary)", marginBottom:14 }}>
         Upload the indicative terms email (PDF) to auto-fill the fields below, or enter them manually. This section is <strong>optional</strong> — click Skip if not applicable.
       </div>
 
       {/* Upload zone */}
       <div style={css.card}>
-        <div style={css.title}>CP Indicative Terms <span style={{ fontWeight:"normal", fontSize:11, color:"#888" }}>(optional)</span></div>
+        <div style={css.title}>CP Indicative Terms <span style={{ fontWeight:"normal", fontSize:11, color:"var(--muted)" }}>(optional)</span></div>
 
         {validating ? (
-          <div style={{ padding:"12px 14px", borderRadius:6, fontSize:13, background:"#F0F4FF", color:"#1A5276", border:"1px solid #9DBFEA", display:"flex", alignItems:"center", gap:8 }}>
+          <div style={{ padding:"12px 14px", borderRadius:6, fontSize:13, background:"var(--info-bg)", color:"var(--info)", border:"1px solid var(--info-border)", display:"flex", alignItems:"center", gap:8 }}>
             <Loader size={14} style={{ animation:"spin 0.8s linear infinite", flexShrink:0 }} />
             Validating document…
           </div>
@@ -177,7 +177,7 @@ export default function CPTerms({ figures, onFiguresChange, onBack, onNext, clie
           <div style={css.done}>
             <span><CheckCircle size={14} style={{ marginRight:6, verticalAlign:"middle" }} />{file.name}</span>
             <button onClick={() => { setFile(null); setFileError(""); setFileWarns([]); }}
-              style={{ background:"none", border:"none", cursor:"pointer", color:"#27500A", fontSize:18, lineHeight:1 }}>&times;</button>
+              style={{ background:"none", border:"none", cursor:"pointer", color:"var(--success)", fontSize:18, lineHeight:1 }}>&times;</button>
           </div>
         ) : (
           <>
@@ -191,39 +191,39 @@ export default function CPTerms({ figures, onFiguresChange, onBack, onNext, clie
               onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
             >
               <UploadIcon size={32} style={{ margin:"0 auto 10px", opacity:0.35, display:"block" }} />
-              <div style={{ fontSize:14, fontWeight:"bold", color:"#1F2854", marginBottom:4 }}>Click to upload indicative terms email</div>
-              <div style={{ fontSize:12, color:"#888" }}>Forwarded CP email as a PDF. CP terms will be extracted into the fields below.</div>
+              <div style={{ fontSize:14, fontWeight:"bold", color:"var(--primary)", marginBottom:4 }}>Click to upload indicative terms email</div>
+              <div style={{ fontSize:12, color:"var(--muted)" }}>Forwarded CP email as a PDF. CP terms will be extracted into the fields below.</div>
             </div>
           </>
         )}
 
         {fileError && (
-          <div style={{ marginTop:8, padding:"10px 12px", borderRadius:6, background:"#FCEBEB", border:"1px solid #F09595", fontSize:12, color:"#791F1F", display:"flex", gap:8, alignItems:"flex-start" }}>
+          <div style={{ marginTop:8, padding:"10px 12px", borderRadius:6, background:"var(--error-bg)", border:"1px solid var(--error-border)", fontSize:12, color:"var(--error-text)", display:"flex", gap:8, alignItems:"flex-start" }}>
             <AlertCircle size={14} style={{ flexShrink:0, marginTop:1 }} />
             <span style={{ flex:1 }}>{fileError}</span>
-            <button onClick={() => setFileError("")} style={{ background:"none", border:"none", cursor:"pointer", color:"#791F1F", padding:0 }}><X size={13} /></button>
+            <button onClick={() => setFileError("")} style={{ background:"none", border:"none", cursor:"pointer", color:"var(--error-text)", padding:0 }}><X size={13} /></button>
           </div>
         )}
         {fileWarns.map((w, i) => (
-          <div key={i} style={{ marginTop:8, padding:"8px 12px", borderRadius:6, background:"#FEF6E7", border:"1px solid #F0C060", fontSize:12, color:"#7A4F00", display:"flex", gap:8 }}>
+          <div key={i} style={{ marginTop:8, padding:"8px 12px", borderRadius:6, background:"var(--score-part-bg)", border:"1px solid var(--amber-border)", fontSize:12, color:"var(--amber-text)", display:"flex", gap:8 }}>
             <AlertTriangle size={13} style={{ flexShrink:0, marginTop:1 }} />
             <span>{w}</span>
           </div>
         ))}
         {file && !extracting && (
           <button onClick={handleExtract}
-            style={{ marginTop:8, padding:"8px 14px", fontSize:12, borderRadius:6, cursor:"pointer", border:"1px solid #1F2854", background:"#1F2854", color:"#fff", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", gap:6 }}>
+            style={{ marginTop:8, padding:"8px 14px", fontSize:12, borderRadius:6, cursor:"pointer", border:"1px solid var(--primary)", background:"var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", gap:6 }}>
             <Loader size={12} style={{ opacity:0 }} /> Extract Fields
           </button>
         )}
         {extracting && (
-          <div style={{ marginTop:8, padding:"8px 12px", borderRadius:6, background:"#F0F4FF", border:"1px solid #9DBFEA", fontSize:12, color:"#1A5276", display:"flex", gap:8, alignItems:"center" }}>
+          <div style={{ marginTop:8, padding:"8px 12px", borderRadius:6, background:"var(--info-bg)", border:"1px solid var(--info-border)", fontSize:12, color:"var(--info)", display:"flex", gap:8, alignItems:"center" }}>
             <Loader size={13} style={{ animation:"spin 0.8s linear infinite", flexShrink:0 }} />
             Extracting fields…
           </div>
         )}
         {extractErr && (
-          <div style={{ marginTop:8, padding:"8px 12px", borderRadius:6, background:"#FEF6E7", border:"1px solid #F0C060", fontSize:12, color:"#7A4F00", display:"flex", gap:8 }}>
+          <div style={{ marginTop:8, padding:"8px 12px", borderRadius:6, background:"var(--score-part-bg)", border:"1px solid var(--amber-border)", fontSize:12, color:"var(--amber-text)", display:"flex", gap:8 }}>
             <AlertTriangle size={13} style={{ flexShrink:0, marginTop:1 }} />{extractErr}
           </div>
         )}
@@ -236,9 +236,9 @@ export default function CPTerms({ figures, onFiguresChange, onBack, onNext, clie
         {/* Tranche table */}
         <div style={{ marginBottom:16 }}>
           <div style={g3}>
-            <div style={{ fontSize:12, fontWeight:"bold", color:"#5A5A5A", paddingBottom:6, borderBottom:"2px solid #E0E0E0" }}></div>
-            <div style={{ fontSize:12, fontWeight:"bold", color:"#5A5A5A", paddingBottom:6, borderBottom:"2px solid #E0E0E0", textAlign:"center" }}>Tranche A</div>
-            <div style={{ fontSize:12, fontWeight:"bold", color:"#5A5A5A", paddingBottom:6, borderBottom:"2px solid #E0E0E0", textAlign:"center" }}>Tranche B</div>
+            <div style={{ fontSize:12, fontWeight:"bold", color:"var(--text-secondary)", paddingBottom:6, borderBottom:"2px solid var(--line)" }}></div>
+            <div style={{ fontSize:12, fontWeight:"bold", color:"var(--text-secondary)", paddingBottom:6, borderBottom:"2px solid var(--line)", textAlign:"center" }}>Tranche A</div>
+            <div style={{ fontSize:12, fontWeight:"bold", color:"var(--text-secondary)", paddingBottom:6, borderBottom:"2px solid var(--line)", textAlign:"center" }}>Tranche B</div>
           </div>
           {TRANCHE_FIELDS.map(({ keyA, keyB, label }) => (
             <div key={keyA} style={{ ...g3, marginTop:10 }}>
@@ -268,15 +268,15 @@ export default function CPTerms({ figures, onFiguresChange, onBack, onNext, clie
 
       <div style={{ display:"flex", flexDirection: isMobile ? "column-reverse" : "row", gap:10, justifyContent:"flex-end", marginTop:20 }}>
         <button onClick={onBack}
-          style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#1F2854", fontFamily:"Arial,sans-serif", textAlign:"center" }}>
+          style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--primary)", fontFamily:"Arial,sans-serif", textAlign:"center" }}>
           Back
         </button>
         <button onClick={handleSkip}
-          style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#888", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+          style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--muted)", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
           <SkipForward size={14} /> Skip
         </button>
         <button onClick={handleContinue}
-          style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #1F2854", background:"#1F2854", color:"#fff", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+          style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--primary)", background:"var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
           Continue <ChevronRight size={14} />
         </button>
       </div>

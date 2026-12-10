@@ -7,16 +7,16 @@ export default function FiPanel({ fi }) {
   if (!fi) return null;
 
   const css = {
-    card : { background:"#fff", border:"1px solid #E0E0E0", borderRadius:8, padding:20, marginBottom:16 },
-    title: { fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em" },
-    th   : { fontSize:11, fontWeight:"bold", color:"#888", padding:"8px 10px", borderBottom:"2px solid #E8E8E8", textAlign:"right", textTransform:"uppercase", whiteSpace:"nowrap" },
-    td   : { fontSize:13, padding:"8px 10px", borderBottom:"1px solid #F0F0F0", textAlign:"right", color:"#333", whiteSpace:"nowrap" },
-    note : { fontSize:11, color:"#888", marginTop:8 },
+    card : { background:"var(--white)", border:"1px solid var(--line)", borderRadius:8, padding:20, marginBottom:16 },
+    title: { fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em" },
+    th   : { fontSize:11, fontWeight:"bold", color:"var(--muted)", padding:"8px 10px", borderBottom:"2px solid var(--border)", textAlign:"right", textTransform:"uppercase", whiteSpace:"nowrap" },
+    td   : { fontSize:13, padding:"8px 10px", borderBottom:"1px solid var(--chip-bg)", textAlign:"right", color:"var(--text-dark)", whiteSpace:"nowrap" },
+    note : { fontSize:11, color:"var(--muted)", marginTop:8 },
   };
-  const pill = { fontSize:11, padding:"2px 10px", borderRadius:999, background:"#F1EFE8", color:"#5F5E5A", border:"1px solid #D8D8D8", fontWeight:600 };
+  const pill = { fontSize:11, padding:"2px 10px", borderRadius:999, background:"var(--warm-bg)", color:"var(--text-warm)", border:"1px solid var(--input-border)", fontWeight:600 };
 
   const header = (
-    <div style={{ display:"flex", flexWrap:"wrap", gap:8, alignItems:"center", justifyContent:"space-between", marginBottom:12, paddingBottom:8, borderBottom:"1px solid #F0F0F0" }}>
+    <div style={{ display:"flex", flexWrap:"wrap", gap:8, alignItems:"center", justifyContent:"space-between", marginBottom:12, paddingBottom:8, borderBottom:"1px solid var(--chip-bg)" }}>
       <div style={css.title}>Financial Institution Ratios</div>
       <span style={pill}>Indicative · not scored</span>
     </div>
@@ -26,7 +26,7 @@ export default function FiPanel({ fi }) {
     return (
       <div style={css.card}>
         {header}
-        <div style={{ fontSize:13, color:"#854F0B" }}>{fi.message || "The FI ratios could not be worked out."}</div>
+        <div style={{ fontSize:13, color:"var(--warning)" }}>{fi.message || "The FI ratios could not be worked out."}</div>
       </div>
     );
   }
@@ -38,7 +38,7 @@ export default function FiPanel({ fi }) {
   return (
     <div style={css.card}>
       {header}
-      <div style={{ fontSize:12, color:"#5A5A5A", marginBottom:10 }}>
+      <div style={{ fontSize:12, color:"var(--text-secondary)", marginBottom:10 }}>
         Banks and finance companies do not split current and non-current items, so these ratios read liquidity, asset quality and capital the way a lender reports them. The score above still uses the standard model.
       </div>
       <div style={{ overflowX:"auto" }}>
@@ -56,10 +56,10 @@ export default function FiPanel({ fi }) {
             {fi.ratios.map((r) => (
               <tr key={r.id}>
                 <td style={{ ...css.td, textAlign:"left", whiteSpace:"normal" }}>
-                  <div style={{ color:"#1F2854" }}>{r.name}</div>
-                  <div style={{ fontSize:11, color:"#888" }}>{r.formula}</div>
+                  <div style={{ color:"var(--primary)" }}>{r.name}</div>
+                  <div style={{ fontSize:11, color:"var(--muted)" }}>{r.formula}</div>
                 </td>
-                <td style={{ ...css.td, fontWeight:600, color: r.value === null ? "#888" : "#1F2854" }}>{r.display}</td>
+                <td style={{ ...css.td, fontWeight:600, color: r.value === null ? "var(--muted)" : "var(--primary)" }}>{r.display}</td>
                 {hasPeer && <td style={css.td}>{r.peer ? pct(r.peer.median) : "—"}</td>}
                 {hasPeer && <td style={css.td}>{r.peer ? `${pct(r.peer.p25)} – ${pct(r.peer.p75)}` : "—"}</td>}
                 {hasPeer && <td style={css.td}>{r.peer ? r.peer.n : "—"}</td>}

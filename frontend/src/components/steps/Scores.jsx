@@ -103,7 +103,7 @@ export default function Scores({ figures, extractedFigures, scoreResult, scoredF
 
   return (
     <div>
-      <div style={{ fontSize:13, color:"#5A5A5A", marginBottom:14 }}>
+      <div style={{ fontSize:13, color:"var(--text-secondary)", marginBottom:14 }}>
         {serviceOf(instrument).entity}: <strong>{clientInfo.clientName}</strong> &nbsp;·&nbsp; {isReview
           ? <>Preview the health report below. Click <em>Build Health Report</em> to run the full AI review.</>
           : instrument === "loan"
@@ -112,7 +112,7 @@ export default function Scores({ figures, extractedFigures, scoreResult, scoredF
       </div>
 
       {error && (
-        <div style={{ padding:"10px 14px", borderRadius:6, fontSize:13, background:"#FCEBEB", color:"#791F1F", border:"1px solid #F09595", marginBottom:12 }}>
+        <div style={{ padding:"10px 14px", borderRadius:6, fontSize:13, background:"var(--error-bg)", color:"var(--error-text)", border:"1px solid var(--error-border)", marginBottom:12 }}>
           {error}
         </div>
       )}
@@ -143,12 +143,12 @@ export default function Scores({ figures, extractedFigures, scoreResult, scoredF
       {preview?.fi && <FiPanel fi={preview.fi} />}
 
       <div style={{ display:"flex", flexDirection: isMobile ? "column-reverse" : "row", gap:10, justifyContent:"flex-end", marginTop:20, alignItems: isMobile ? "stretch" : "center" }}>
-        <button onClick={onBack} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#1F2854", fontFamily:"Arial,sans-serif", textAlign:"center" }}>Back</button>
+        <button onClick={onBack} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--primary)", fontFamily:"Arial,sans-serif", textAlign:"center" }}>Back</button>
 
         {canProceed && !loading && (
           <button
             onClick={() => onNext(scoreResult, null, null, currentKey)}
-            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #1F2854", background:"transparent", color:"#1F2854", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", gap:6 }}>
+            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--primary)", background:"transparent", color:"var(--primary)", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", gap:6 }}>
             Continue to {isReview ? "Health Report" : "Result"} <ChevronRight size={14} />
           </button>
         )}
@@ -156,7 +156,7 @@ export default function Scores({ figures, extractedFigures, scoreResult, scoredF
         {!canProceed && (
           <div style={{ display:"flex", flexDirection:"column", alignItems:"stretch" }}>
              <button onClick={handleViewResult} disabled={loading}
-              style={{ padding:"9px 20px", fontSize:13, borderRadius: loading ? "6px 6px 0 0" : 6, cursor: loading ? "not-allowed" : "pointer", border:"1px solid #1F2854", background: loading ? "#2a3870" : "#1F2854", color:"#fff", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", gap:8 }}>
+              style={{ padding:"9px 20px", fontSize:13, borderRadius: loading ? "6px 6px 0 0" : 6, cursor: loading ? "not-allowed" : "pointer", border:"1px solid var(--primary)", background: loading ? "var(--primary-hover)" : "var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", gap:8 }}>
               {loading
                 ? <><Loader size={14} style={{ animation:"spin 0.8s linear infinite", flexShrink:0 }} />{RUN_MESSAGES[msgIdx]}</>
                 : <><Zap size={14} /> {isReview ? "Build Health Report" : "View Result"}</>
@@ -168,7 +168,7 @@ export default function Scores({ figures, extractedFigures, scoreResult, scoredF
               </div>
             )}
             {hasResult && !figuresMatch && (
-              <div style={{ fontSize:11, color:"#854F0B", marginTop:4, textAlign:"right" }}>
+              <div style={{ fontSize:11, color:"var(--warning)", marginTop:4, textAlign:"right" }}>
                 ⚠ Figures changed — re-run to get updated result
               </div>
             )}

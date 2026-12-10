@@ -17,7 +17,7 @@ function rowVerdict(r) {
   }
   const ok = r.eligible;
   return { text: ok ? "Meets Threshold" : "Below Threshold",
-           tone: ok ? { bg:"#EAF3DE", fg:"#27500A", bd:"#97C459" } : { bg:"#FCEBEB", fg:"#791F1F", bd:"#F09595" } };
+           tone: ok ? { bg:"var(--success-bg)", fg:"var(--success)", bd:"var(--success-border)" } : { bg:"var(--error-bg)", fg:"var(--error-text)", bd:"var(--error-border)" } };
 }
 
 export default function Dashboard() {
@@ -33,8 +33,8 @@ export default function Dashboard() {
   const [page, setPage]               = useState(1);
   const [hasMore, setHasMore]         = useState(true);
 
-  const th = { textAlign:"left", fontSize:11, fontWeight:"bold", color:"#888", padding:"8px 10px", borderBottom:"2px solid #E8E8E8", textTransform:"uppercase" };
-  const td = { padding:"10px", borderBottom:"1px solid #F0F0F0", fontSize:13 };
+  const th = { textAlign:"left", fontSize:11, fontWeight:"bold", color:"var(--muted)", padding:"8px 10px", borderBottom:"2px solid var(--border)", textTransform:"uppercase" };
+  const td = { padding:"10px", borderBottom:"1px solid var(--chip-bg)", fontSize:13 };
 
   useEffect(() => {
     getHistory(page, 20)
@@ -70,15 +70,15 @@ export default function Dashboard() {
     </div>
   );
 
-  if (error) return <div style={{ color:"#791F1F", fontSize:13 }}>{error}</div>;
+  if (error) return <div style={{ color:"var(--error-text)", fontSize:13 }}>{error}</div>;
 
   if (!rows.length && !loading) return (
     <div style={{ textAlign:"center", padding:"40px 24px" }}>
-      <div style={{ width:48, height:48, borderRadius:"50%", background:"#F5F5F2", border:"1px solid #E0E0E0", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
-        <Search size={20} color="#aaa" />
+      <div style={{ width:48, height:48, borderRadius:"50%", background:"var(--bg)", border:"1px solid var(--line)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+        <Search size={20} color="var(--grey-mid)" />
       </div>
-      <div style={{ fontSize:14, fontWeight:"bold", color:"#1F2854", marginBottom:6 }}>No assessments yet</div>
-      <div style={{ fontSize:13, color:"#888" }}>Complete your first assessment and it will appear here.</div>
+      <div style={{ fontSize:14, fontWeight:"bold", color:"var(--primary)", marginBottom:6 }}>No assessments yet</div>
+      <div style={{ fontSize:13, color:"var(--muted)" }}>Complete your first assessment and it will appear here.</div>
     </div>
   );
 
@@ -116,12 +116,12 @@ export default function Dashboard() {
       {/* Search */}
       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:14, padding:"0 2px" }}>
         <div style={{ position:"relative", flex:1 }}>
-          <Search size={13} style={{ position:"absolute", left:10, top:"50%", transform:"translateY(-50%)", color:"#aaa" }} />
+          <Search size={13} style={{ position:"absolute", left:10, top:"50%", transform:"translateY(-50%)", color:"var(--grey-mid)" }} />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by client name…"
-            style={{ width:"100%", padding:"8px 10px 8px 30px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, fontFamily:"Arial,sans-serif", color:"#1F2854", boxSizing:"border-box" }}
+            style={{ width:"100%", padding:"8px 10px 8px 30px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, fontFamily:"Arial,sans-serif", color:"var(--primary)", boxSizing:"border-box" }}
           />
         </div>
       </div>
@@ -160,17 +160,17 @@ export default function Dashboard() {
                 <td style={{ ...td, textAlign:"center" }}>
                   <div style={{ display:"flex", gap:6, justifyContent:"center" }}>
                     <button onClick={() => handleView(r)} disabled={!!loadingView}
-                      style={{ background:"none", border:"1px solid #D0D0D0", borderRadius:5, padding:"4px 8px", cursor:"pointer", color:"var(--primary)", display:"inline-flex", alignItems:"center", gap:4, fontSize:11 }}>
+                      style={{ background:"none", border:"1px solid var(--border-strong)", borderRadius:5, padding:"4px 8px", cursor:"pointer", color:"var(--primary)", display:"inline-flex", alignItems:"center", gap:4, fontSize:11 }}>
                       {loadingView === r.id ? <Loader size={12} style={{ animation:"spin 0.8s linear infinite" }} /> : <Eye size={12} />}
                       View
                     </button>
                     <button onClick={() => handleDownload(r)} disabled={!!downloading}
-                      style={{ background:"none", border:"1px solid #D0D0D0", borderRadius:5, padding:"4px 8px", cursor:"pointer", color:"var(--primary)", display:"inline-flex", alignItems:"center", gap:4, fontSize:11, opacity: downloading && downloading !== r.id ? 0.4 : 1 }}>
+                      style={{ background:"none", border:"1px solid var(--border-strong)", borderRadius:5, padding:"4px 8px", cursor:"pointer", color:"var(--primary)", display:"inline-flex", alignItems:"center", gap:4, fontSize:11, opacity: downloading && downloading !== r.id ? 0.4 : 1 }}>
                       {downloading === r.id ? <Loader size={12} style={{ animation:"spin 0.8s linear infinite" }} /> : <Download size={12} />}
                       PDF
                     </button>
                     <button onClick={() => handleDelete(r)} disabled={!!deleting}
-                      style={{ background:"none", border:"1px solid #F09595", borderRadius:5, padding:"4px 8px", cursor:"pointer", color:"#A32D2D", display:"inline-flex", alignItems:"center", gap:4, fontSize:11, opacity: deleting && deleting !== r.id ? 0.4 : 1 }}>
+                      style={{ background:"none", border:"1px solid var(--error-border)", borderRadius:5, padding:"4px 8px", cursor:"pointer", color:"var(--error)", display:"inline-flex", alignItems:"center", gap:4, fontSize:11, opacity: deleting && deleting !== r.id ? 0.4 : 1 }}>
                       {deleting === r.id ? <Loader size={12} style={{ animation:"spin 0.8s linear infinite" }} /> : <Trash2 size={12} />}
                     </button>
                   </div>
@@ -184,7 +184,7 @@ export default function Dashboard() {
       {hasMore && !search && (
         <div style={{ textAlign:"center", marginTop:14 }}>
           <button onClick={() => setPage(p => p + 1)} disabled={loading}
-            style={{ padding:"7px 20px", fontSize:12, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#1F2854", fontFamily:"Arial,sans-serif" }}>
+            style={{ padding:"7px 20px", fontSize:12, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--primary)", fontFamily:"Arial,sans-serif" }}>
             {loading ? "Loading…" : "Load more"}
           </button>
         </div>
@@ -197,13 +197,13 @@ export default function Dashboard() {
 function ErrModal({ msg, onClose }) {
   return (
     <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div onClick={e => e.stopPropagation()} style={{ background:"#fff", borderRadius:10, padding:"28px 32px", maxWidth:380, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)", textAlign:"center" }}>
-        <div style={{ width:44, height:44, borderRadius:"50%", background:"#FCEBEB", border:"1px solid #F09595", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
-          <X size={20} color="#791F1F" />
+      <div onClick={e => e.stopPropagation()} style={{ background:"var(--white)", borderRadius:10, padding:"28px 32px", maxWidth:380, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)", textAlign:"center" }}>
+        <div style={{ width:44, height:44, borderRadius:"50%", background:"var(--error-bg)", border:"1px solid var(--error-border)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+          <X size={20} color="var(--error-text)" />
         </div>
-        <div style={{ fontSize:15, fontWeight:"bold", color:"#791F1F", marginBottom:8 }}>Error</div>
-        <div style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.65, marginBottom:20 }}>{msg}</div>
-        <button onClick={onClose} style={{ padding:"9px 24px", background:"var(--primary)", color:"#fff", border:"none", borderRadius:6, fontSize:13, fontWeight:600, cursor:"pointer" }}>
+        <div style={{ fontSize:15, fontWeight:"bold", color:"var(--error-text)", marginBottom:8 }}>Error</div>
+        <div style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.65, marginBottom:20 }}>{msg}</div>
+        <button onClick={onClose} style={{ padding:"9px 24px", background:"var(--primary)", color:"var(--white)", border:"none", borderRadius:6, fontSize:13, fontWeight:600, cursor:"pointer" }}>
           OK
         </button>
       </div>
@@ -263,27 +263,27 @@ function AssessmentModal({ data, onClose, onSaved, onError }) {
   return (
     <div onClick={e => e.target === e.currentTarget && onClose()}
          style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", zIndex:9999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ background:"#fff", borderRadius:12, width:"100%", maxWidth:1060, maxHeight:"90vh", overflowY:"auto", overflowX:"hidden", padding: isMobile ? "20px 14px" : "32px 36px", boxSizing:"border-box", position:"relative", boxShadow:"0 24px 80px rgba(0,0,0,0.25)" }}>
-        <button onClick={onClose} style={{ position:"absolute", top:14, right:18, background:"none", border:"none", cursor:"pointer", color:"#888" }}><X size={18} /></button>
+      <div style={{ background:"var(--white)", borderRadius:12, width:"100%", maxWidth:1060, maxHeight:"90vh", overflowY:"auto", overflowX:"hidden", padding: isMobile ? "20px 14px" : "32px 36px", boxSizing:"border-box", position:"relative", boxShadow:"0 24px 80px rgba(0,0,0,0.25)" }}>
+        <button onClick={onClose} style={{ position:"absolute", top:14, right:18, background:"none", border:"none", cursor:"pointer", color:"var(--muted)" }}><X size={18} /></button>
 
         <h2 style={{ fontSize:18, fontWeight:"bold", color:"var(--primary)", marginBottom:4 }}>{data.clientName}</h2>
-        <div style={{ fontSize:12, color:"#888", marginBottom:20 }}>{new Date(data.createdAt).toLocaleDateString("en-NG", { day:"2-digit", month:"short", year:"numeric" })} · {data.creditRating || "No external rating"}</div>
+        <div style={{ fontSize:12, color:"var(--muted)", marginBottom:20 }}>{new Date(data.createdAt).toLocaleDateString("en-NG", { day:"2-digit", month:"short", year:"numeric" })} · {data.creditRating || "No external rating"}</div>
 
         {/* Verdict */}
         {data.health ? (
           <div style={{ borderRadius:8, padding:"16px 20px", textAlign:"center", marginBottom:20, background: ratingTone(data.health.rating).bg, border:`1px solid ${ratingTone(data.health.rating).bd}` }}>
             <div style={{ fontSize:20, fontWeight:"bold", color: ratingTone(data.health.rating).fg }}>FINANCIAL HEALTH: {data.health.rating.toUpperCase()}</div>
-            <div style={{ fontSize:13, color:"#5A5A5A", marginTop:4 }}>Health score {data.health.pct}% · no pass mark for a general review</div>
+            <div style={{ fontSize:13, color:"var(--text-secondary)", marginTop:4 }}>Health score {data.health.pct}% · no pass mark for a general review</div>
           </div>
         ) : data.repayment?.status === "ok" ? (
           <div style={{ borderRadius:8, padding:"16px 20px", textAlign:"center", marginBottom:20, background: overallTone(data.repayment.overall).bg, border:`1px solid ${overallTone(data.repayment.overall).bd}` }}>
             <div style={{ fontSize:20, fontWeight:"bold", color: overallTone(data.repayment.overall).fg }}>REPAYMENT CHECK: {data.repayment.overall.toUpperCase()}</div>
-            <div style={{ fontSize:13, color:"#5A5A5A", marginTop:4 }}>Indicative score: {data.totalScore} / {data.maxScore} — {data.eligible ? "Meets" : "Below"} the 34-point threshold</div>
+            <div style={{ fontSize:13, color:"var(--text-secondary)", marginTop:4 }}>Indicative score: {data.totalScore} / {data.maxScore} — {data.eligible ? "Meets" : "Below"} the 34-point threshold</div>
           </div>
         ) : (
-        <div style={{ borderRadius:8, padding:"16px 20px", textAlign:"center", marginBottom:20, background: data.eligible ? "#EAF3DE" : "#FCEBEB", border:`1px solid ${data.eligible ? "#97C459" : "#F09595"}` }}>
-          <div style={{ fontSize:20, fontWeight:"bold", color: data.eligible ? "#27500A" : "#791F1F" }}>{data.eligible ? "ELIGIBLE" : "NOT ELIGIBLE"}</div>
-          <div style={{ fontSize:13, color:"#5A5A5A", marginTop:4 }}>Score: {data.totalScore} / {data.maxScore} — {data.eligible ? "Meets" : "Below"} the 34-point threshold</div>
+        <div style={{ borderRadius:8, padding:"16px 20px", textAlign:"center", marginBottom:20, background: data.eligible ? "var(--success-bg)" : "var(--error-bg)", border:`1px solid ${data.eligible ? "var(--success-border)" : "var(--error-border)"}` }}>
+          <div style={{ fontSize:20, fontWeight:"bold", color: data.eligible ? "var(--success)" : "var(--error-text)" }}>{data.eligible ? "ELIGIBLE" : "NOT ELIGIBLE"}</div>
+          <div style={{ fontSize:13, color:"var(--text-secondary)", marginTop:4 }}>Score: {data.totalScore} / {data.maxScore} — {data.eligible ? "Meets" : "Below"} the 34-point threshold</div>
         </div>
         )}
         {data.repayment?.status === "ok" && <RepaymentPanel check={data.repayment} />}
@@ -292,7 +292,7 @@ function AssessmentModal({ data, onClose, onSaved, onError }) {
         {/* Scores */}
         {data.ratios?.length > 0 && (
           <div style={{ marginBottom:24 }}>
-            <div style={{ fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:10, paddingBottom:6, borderBottom:"1px solid #F0F0F0" }}>Score Breakdown</div>
+            <div style={{ fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:10, paddingBottom:6, borderBottom:"1px solid var(--chip-bg)" }}>Score Breakdown</div>
             <div style={{ overflowX:"auto", width:"100%" }}>
               <RatioTable ratios={data.ratios || []} maxScore={data.maxScore ?? 56} />
             </div>
@@ -303,7 +303,7 @@ function AssessmentModal({ data, onClose, onSaved, onError }) {
         {data.figures && (
           <div style={{ marginBottom:20 }}>
             <button onClick={() => setShowFigures(v => !v)}
-              style={{ fontSize:12, color:"var(--primary)", background:"none", border:"1px solid #D0D0D0", borderRadius:5, padding:"5px 12px", cursor:"pointer", fontFamily:"Arial,sans-serif" }}>
+              style={{ fontSize:12, color:"var(--primary)", background:"none", border:"1px solid var(--border-strong)", borderRadius:5, padding:"5px 12px", cursor:"pointer", fontFamily:"Arial,sans-serif" }}>
               {showFigures ? "Hide" : "View"} Extracted Figures
             </button>
             {showFigures && (
@@ -311,9 +311,9 @@ function AssessmentModal({ data, onClose, onSaved, onError }) {
                 {Object.entries(data.figures)
                   .filter(([, v]) => v !== null && v !== undefined && typeof v === "number")
                   .map(([k, v]) => (
-                    <div key={k} style={{ padding:"8px 10px", borderRadius:6, background:"#F5F5F2", border:"1px solid #E8E8E8" }}>
-                      <div style={{ fontSize:10, color:"#888", textTransform:"uppercase", letterSpacing:"0.04em", marginBottom:2 }}>{k.replace(/([A-Z])/g," $1").trim()}</div>
-                      <div style={{ fontSize:13, fontWeight:"bold", color:"#1F2854" }}>{Number(v).toLocaleString()}</div>
+                    <div key={k} style={{ padding:"8px 10px", borderRadius:6, background:"var(--bg)", border:"1px solid var(--border)" }}>
+                      <div style={{ fontSize:10, color:"var(--muted)", textTransform:"uppercase", letterSpacing:"0.04em", marginBottom:2 }}>{k.replace(/([A-Z])/g," $1").trim()}</div>
+                      <div style={{ fontSize:13, fontWeight:"bold", color:"var(--primary)" }}>{Number(v).toLocaleString()}</div>
                     </div>
                   ))}
               </div>
@@ -322,15 +322,15 @@ function AssessmentModal({ data, onClose, onSaved, onError }) {
         )}
 
         {/* Narrative edit */}
-        <div style={{ fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:12, paddingBottom:6, borderBottom:"1px solid #F0F0F0" }}>Risk Narrative — Edit &amp; Save</div>
+        <div style={{ fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:12, paddingBottom:6, borderBottom:"1px solid var(--chip-bg)" }}>Risk Narrative — Edit &amp; Save</div>
         {NARR_LABELS.map(([key, label]) => (
           <div key={key} style={{ marginBottom:14 }}>
-            <label style={{ fontSize:11, fontWeight:"bold", color:"#888", textTransform:"uppercase", letterSpacing:"0.05em", display:"block", marginBottom:5 }}>{label}</label>
+            <label style={{ fontSize:11, fontWeight:"bold", color:"var(--muted)", textTransform:"uppercase", letterSpacing:"0.05em", display:"block", marginBottom:5 }}>{label}</label>
             <textarea
               value={narr[key] || ""}
               onChange={e => setNarr(p => ({ ...p, [key]: e.target.value }))}
               rows={3}
-              style={{ width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, fontFamily:"Arial,sans-serif", color:"#1F2854", resize:"vertical", lineHeight:1.5, boxSizing:"border-box" }}
+              style={{ width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, fontFamily:"Arial,sans-serif", color:"var(--primary)", resize:"vertical", lineHeight:1.5, boxSizing:"border-box" }}
             />
           </div>
         ))}
@@ -343,7 +343,7 @@ function AssessmentModal({ data, onClose, onSaved, onError }) {
             {saved ? "Saved ✓" : saving ? "Saving…" : "Save Narrative"}
           </button>
           <button onClick={handleDownload} disabled={dlBusy}
-            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor: dlBusy ? "not-allowed" : "pointer", border:"none", background:"var(--accent)", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor: dlBusy ? "not-allowed" : "pointer", border:"none", background:"var(--accent)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
             {dlBusy ? <Loader size={13} style={{ animation:"spin 0.8s linear infinite" }} /> : <Download size={13} />}
             {dlBusy ? "Generating…" : "Download PDF"}
           </button>

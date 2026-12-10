@@ -1,8 +1,8 @@
-from fastapi import Depends, HTTPException, status, Request
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
-from jose import JWTError, jwt
+import jwt
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from typing import AsyncGenerator
@@ -14,9 +14,13 @@ from api.allowlist import is_revoked
 
 JWT_SECRET    = os.getenv("JWT_SECRET")
 JWT_ALGORITHM = "HS256"
-SUPERADMIN_KEY = os.getenv("SUPERADMIN_KEY")
+# Fail at startup, not on the first sign-in, if the signing key is missing (D064)
+if not JWT_SECRET:
+    raise RuntimeError("JWT_SECRET is not set")
 
 bearer_scheme = HTTPBearer(auto_error=False)
+
+DISABLED_MSG = "Your access has been disabled. Contact your administrator."
 
 # ── Rate limiter (shared across all routes) ───────────────────
 # The client IP must come from a header the proxy writes, never one the browser can
@@ -63,7 +67,7 @@ def decode_token(token: str) -> dict:
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
         return payload
-    except JWTError:
+    except jwt.PyJWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token.",
@@ -97,6 +101,9 @@ async def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found.")
     if not user.verified:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Email not verified. Check your inbox.")
+    # 401 so the frontend signs the user out at once (D061)
+    if user.disabled_at is not None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=DISABLED_MSG)
     # 401, not 403, so the frontend's existing 401 handler signs the user out
     if await is_revoked(db, tenant_id, email):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Your access has been revoked. Contact your administrator.")
@@ -121,22 +128,3 @@ async def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
     if current_user["role"] not in ("admin", "superadmin"):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required.")
     return current_user
-
-
-# ── Superadmin guard — for tenant management ──────────────────
-async def require_superadmin(request: Request) -> None:
-    key = request.headers.get("X-Superadmin-Key")
-    if not key or key != SUPERADMIN_KEY:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Superadmin access required.")
-
-
-# ── Tenant by hostname ────────────────────────────────────────
-async def get_tenant_by_hostname(
-    hostname: str,
-    db      : AsyncSession = Depends(get_db),
-) -> Tenant:
-    result = await db.execute(select(Tenant).where(Tenant.hostname == hostname))
-    tenant = result.scalar_one_or_none()
-    if not tenant:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tenant not configured.")
-    return tenant

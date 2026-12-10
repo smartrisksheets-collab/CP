@@ -4,13 +4,17 @@ import asyncio
 import json
 import logging
 import os
+import re
+import unicodedata
+from urllib.parse import quote
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, or_, update
+from sqlalchemy import select, and_, or_, update, func
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone, timedelta
 
 from api.deps import get_db, get_current_user, limiter
+from api.credits import expire_if_due
 from api.models import CreditTransaction, User, Assessment, Tenant
 from api.scoring import compute_all_ratios, normalise_rates, CUTOFF_SCORE
 from api.claude import (extract_figures, extract_rating, extract_cp_terms, generate_narrative, extract_periods,
@@ -70,16 +74,8 @@ async def _get_user(email: str, tenant_id: int, db: AsyncSession) -> User:
 
 
 async def _check_quota(user: User, db: AsyncSession = None) -> None:
-    if (user.credits_expire_at and
-            user.credits_expire_at < datetime.now(timezone.utc) and
-            user.credits > 0 and db is not None):
-        await db.execute(
-            update(User)
-            .where(User.id == user.id)
-            .values(credits=0, credits_expire_at=None)
-        )
-        await db.commit()
-        await db.refresh(user)
+    if db is not None:
+        await expire_if_due(db, user)   # D063: 12 months after the last top-up
 
     if user.credits <= 0:
         raise HTTPException(
@@ -93,12 +89,36 @@ async def _check_quota(user: User, db: AsyncSession = None) -> None:
         )
 
 
+TERMS_DRAFT_WINDOW = timedelta(hours=24)
+
+
+async def _check_terms_access(user: User, db: AsyncSession) -> None:
+    """Terms reads are not charged but need credits (D059). A user whose last credit paid for
+    the statements still has a fresh draft of their own, so they may finish the terms step."""
+    await expire_if_due(db, user)
+    if user.credits > 0:
+        return
+    since = datetime.now(timezone.utc) - TERMS_DRAFT_WINDOW
+    draft = await db.scalar(
+        select(Assessment.id).where(and_(
+            Assessment.user_email == user.email,
+            Assessment.tenant_id  == user.tenant_id,
+            Assessment.status     == "draft",
+            Assessment.deleted_at.is_(None),
+            func.coalesce(Assessment.updated_at, Assessment.created_at) >= since,
+        )).limit(1)
+    )
+    if draft is None:
+        await _check_quota(user, db)   # raises the usual 402
+
+
 async def _decrement_credits(user: User, db: AsyncSession, assessment_id: int = None) -> int:
     """Charge one credit and log the debit. Returns the ledger row id for a refund."""
 
     result = await db.execute(
         update(User)
-        .where(and_(User.id == user.id, User.credits > 0))
+        .where(and_(User.id == user.id, User.credits > 0,
+                    or_(User.credits_expire_at.is_(None), User.credits_expire_at > func.now())))
         .values(credits=User.credits - 1)
         .returning(User.credits)
     )
@@ -485,8 +505,8 @@ async def extract_cp(
     current_user : dict             = Depends(get_current_user),
     db           : AsyncSession     = Depends(get_db),
 ):
-    # Not charged, but only users with credits may use the AI (D059)
-    await _check_quota(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
+    # Not charged, but only users with credits or a paid draft may use the AI (D059)
+    await _check_terms_access(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
     cp_doc = await read_document(cp_terms_pdf, "CP terms")
     try:
         cp_terms = await extract_cp_terms(cp_doc)
@@ -510,7 +530,7 @@ async def extract_terms(
         raise HTTPException(status_code=400, detail="Terms can be read from a document for bonds and notes only.")
     if await _instrument_mode(current_user["tenant_id"], db) == "off":
         raise HTTPException(status_code=403, detail="Bond assessments are not switched on for this workspace.")
-    await _check_quota(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
+    await _check_terms_access(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
     doc = await read_document(terms_pdf, "Bond terms")
     try:
         terms = await extract_bond_terms(doc)
@@ -762,12 +782,24 @@ async def generate_report(
         log.exception("PDF generation failed for assessment %s", assessment.id)
         raise HTTPException(status_code=500, detail="The PDF report could not be built. Please try again or contact support.")
 
-    filename = f"SmartRisk_{(assessment.client_name or 'Report').replace(' ', '_')}.pdf"
     return Response(
         content    = pdf_bytes,
         media_type = "application/pdf",
-        headers    = {"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers    = {"Content-Disposition": _content_disposition(assessment.client_name)},
     )
+
+
+def _content_disposition(client_name: str | None) -> str:
+    """
+    Download header that works for any client name (D062). Header values must be Latin-1, so
+    a name such as "Ọlá Foods" broke the download. An ASCII filename (accents dropped, unsafe
+    characters replaced) plus an RFC 5987 filename* that keeps the real name.
+    """
+    name  = " ".join(str(client_name or "Report").split())[:120] or "Report"
+    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    ascii_name = re.sub(r"[^A-Za-z0-9._-]+", "_", ascii_name).strip("_") or "Report"
+    utf8_name  = quote(f"SmartRisk_{name.replace(' ', '_')}.pdf", safe="")
+    return f'attachment; filename="SmartRisk_{ascii_name}.pdf"; filename*=UTF-8\'\'{utf8_name}'
 
 
 # ── GET /assessment/draft ─────────────────────────────────────
@@ -808,8 +840,8 @@ async def history(
     current_user : dict         = Depends(get_current_user),
     db           : AsyncSession = Depends(get_db),
 ):
-    page_size = min(page_size, 50)
-    offset    = (page - 1) * page_size
+    page_size = max(1, min(page_size, 50))
+    offset    = (max(1, page) - 1) * page_size
 
     result = await db.execute(
         select(Assessment)

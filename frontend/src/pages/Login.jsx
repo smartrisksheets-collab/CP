@@ -34,8 +34,8 @@ const S = {
     borderRadius:20, marginBottom:14,
   },
   heroHeading: {
-    fontSize:30, fontWeight:700, color:"#fff", lineHeight:1.2,
-    marginBottom:14, fontFamily:"'Playfair Display', serif",
+    fontSize:30, fontWeight:700, color:"var(--white)", lineHeight:1.2,
+    marginBottom:14, fontFamily:"Arial, sans-serif",
   },
   heroSub  : { fontSize:15, color:"rgba(255,255,255,0.55)", lineHeight:1.7, maxWidth:380, marginBottom:14 },
   statStrip: { display:"flex", gap:10, marginBottom:20 },
@@ -43,7 +43,7 @@ const S = {
     background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.08)",
     borderRadius:10, padding:"10px 14px",
   },
-  statVal  : { fontSize:18, fontWeight:700, color:"var(--accent)", fontFamily:"'Playfair Display', serif" },
+  statVal  : { fontSize:18, fontWeight:700, color:"var(--accent)", fontFamily:"Arial, sans-serif" },
   statLbl  : { fontSize:10, color:"rgba(255,255,255,0.4)", marginTop:1 },
   steps    : { display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px 16px", position:"relative", zIndex:2 },
   step     : { display:"flex", alignItems:"flex-start", gap:16 },
@@ -55,49 +55,49 @@ const S = {
   },
   right    : {
     flex:1, display:"flex", alignItems:"center", justifyContent:"center",
-    padding:"48px 56px", background:"#f9f6ef",
+    padding:"48px 56px", background:"var(--warm-tint)",
   },
   card     : { width:"100%", maxWidth:380 },
   eyebrow  : {
     fontSize:11, fontWeight:600, letterSpacing:"0.1em",
     textTransform:"uppercase", color:"var(--accent)", marginBottom:10,
   },
-  heading  : { fontSize:30, fontWeight:700, color:"#1a1a2e", marginBottom:8, fontFamily:"'Playfair Display', serif" },
-  sub      : { fontSize:14, color:"#6b7280", marginBottom:32, lineHeight:1.6 },
+  heading  : { fontSize:30, fontWeight:700, color:"var(--ink)", marginBottom:8, fontFamily:"Arial, sans-serif" },
+  sub      : { fontSize:14, color:"var(--slate)", marginBottom:32, lineHeight:1.6 },
   field    : { marginBottom:18 },
-  label    : { display:"block", fontSize:13, fontWeight:500, color:"#1a1a2e", marginBottom:7 },
+  label    : { display:"block", fontSize:13, fontWeight:500, color:"var(--ink)", marginBottom:7 },
   fieldRow : { position:"relative" },
   input    : (focused, error, disabled) => ({
     width:"100%", padding:"12px 14px",
-    border:`1.5px solid ${error ? "#dc2626" : focused ? "var(--accent)" : "#e5e0d5"}`,
-    borderRadius:8, fontSize:14, color:"#1a1a2e",
-    fontFamily:"'DM Sans', sans-serif",
-    background: disabled ? "#f3f4f6" : "#fff",
+    border:`1.5px solid ${error ? "var(--danger)" : focused ? "var(--accent)" : "var(--warm-border)"}`,
+    borderRadius:8, fontSize:14, color:"var(--ink)",
+    fontFamily:"Arial, sans-serif",
+    background: disabled ? "var(--slate-bg)" : "var(--white)",
     outline:"none", boxSizing:"border-box",
     boxShadow: focused && !error ? "0 0 0 3px rgba(var(--accent-rgb),0.12)" : "none",
     cursor: disabled ? "not-allowed" : "text",
   }),
-  fieldErr : { fontSize:12, color:"#dc2626", marginTop:5 },
-  fieldHint: { fontSize:11, color:"#6b7280", marginTop:5 },
-  divider  : { display:"flex", alignItems:"center", gap:12, margin:"20px 0", color:"#6b7280", fontSize:12 },
-  divLine  : { flex:1, height:1, background:"#e5e0d5" },
+  fieldErr : { fontSize:12, color:"var(--danger)", marginTop:5 },
+  fieldHint: { fontSize:11, color:"var(--slate)", marginTop:5 },
+  divider  : { display:"flex", alignItems:"center", gap:12, margin:"20px 0", color:"var(--slate)", fontSize:12 },
+  divLine  : { flex:1, height:1, background:"var(--warm-border)" },
   btn      : (disabled) => ({
-    width:"100%", padding:13, background: disabled ? "#9ca3af" : "var(--primary)",
-    color:"#fff", border:"none", borderRadius:8, fontSize:14, fontWeight:600,
-    fontFamily:"'DM Sans', sans-serif",
+    width:"100%", padding:13, background: disabled ? "var(--slate-light)" : "var(--primary)",
+    color:"var(--white)", border:"none", borderRadius:8, fontSize:14, fontWeight:600,
+    fontFamily:"Arial, sans-serif",
     cursor: disabled ? "not-allowed" : "pointer",
     display:"flex", alignItems:"center", justifyContent:"center", gap:8,
     transition:"background 0.2s",
   }),
-  footerNote: { marginTop:24, fontSize:11, color:"#6b7280", textAlign:"center", lineHeight:1.6 },
+  footerNote: { marginTop:24, fontSize:11, color:"var(--slate)", textAlign:"center", lineHeight:1.6 },
   footerLink: { color:"var(--accent)", textDecoration:"none" },
   lockWrap : {
     position:"absolute", right:12, top:"50%", transform:"translateY(-50%)",
-    color:"#d1d5db", pointerEvents:"none",
+    color:"var(--slate-border)", pointerEvents:"none",
   },
   tickWrap : {
     position:"absolute", right:12, top:"50%", transform:"translateY(-50%)",
-    width:20, height:20, background:"#ecfdf5", border:"1px solid #6ee7b7",
+    width:20, height:20, background:"var(--accent-tint)", border:"1px solid var(--accent-border)",
     borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center",
   },
   otpBox   : {
@@ -105,9 +105,9 @@ const S = {
   },
   otpInput : (focused) => ({
     width:48, height:56, textAlign:"center", fontSize:22, fontWeight:700,
-    fontFamily:"'DM Sans', sans-serif",
-    border:`1.5px solid ${focused ? "var(--accent)" : "#e5e0d5"}`,
-    borderRadius:8, outline:"none", color:"#1a1a2e",
+    fontFamily:"Arial, sans-serif",
+    border:`1.5px solid ${focused ? "var(--accent)" : "var(--warm-border)"}`,
+    borderRadius:8, outline:"none", color:"var(--ink)",
     boxShadow: focused ? "0 0 0 3px rgba(var(--accent-rgb),0.12)" : "none",
   }),
 };
@@ -363,7 +363,7 @@ export default function Login() {
                   />
                   {codeOk && (
                     <div style={S.tickWrap}>
-                      <Check size={11} color="#065f46" strokeWidth={2.5} />
+                      <Check size={11} color="var(--accent-dark)" strokeWidth={2.5} />
                     </div>
                   )}
                 </div>
@@ -378,8 +378,8 @@ export default function Login() {
             <>
               {requiresCode && codeOk && (
                 <div style={{ ...S.field, marginBottom:8 }}>
-                  <div style={{ fontSize:12, color:"#065f46", background:"#ecfdf5",
-                    border:"1px solid #6ee7b7", borderRadius:6, padding:"8px 12px" }}>
+                  <div style={{ fontSize:12, color:"var(--accent-dark)", background:"var(--accent-tint)",
+                    border:"1px solid var(--accent-border)", borderRadius:6, padding:"8px 12px" }}>
                     ✓ Access code accepted
                   </div>
                 </div>
@@ -414,8 +414,8 @@ export default function Login() {
           {/* OTP STEP */}
           {step === STEPS.OTP && (
             <>
-              <div style={{ fontSize:14, color:"#6b7280", marginBottom:20, lineHeight:1.6 }}>
-                We sent a 6-digit code to <strong style={{ color:"#1a1a2e" }}>{email}</strong>.
+              <div style={{ fontSize:14, color:"var(--slate)", marginBottom:20, lineHeight:1.6 }}>
+                We sent a 6-digit code to <strong style={{ color:"var(--ink)" }}>{email}</strong>.
                 Enter it below.
               </div>
               <div style={S.otpBox}>
@@ -448,11 +448,11 @@ export default function Login() {
                   : "Verify & Sign In"
                 }
               </button>
-              <div style={{ textAlign:"center", marginTop:16, fontSize:12, color:"#6b7280" }}>
+              <div style={{ textAlign:"center", marginTop:16, fontSize:12, color:"var(--slate)" }}>
                 Didn't receive it?{" "}
                 <span
                   onClick={handleResend}
-                  style={{ color: resendCd > 0 ? "#9ca3af" : "var(--accent)", cursor: resendCd > 0 ? "default" : "pointer", fontWeight:500 }}
+                  style={{ color: resendCd > 0 ? "var(--slate-light)" : "var(--accent)", cursor: resendCd > 0 ? "default" : "pointer", fontWeight:500 }}
                 >
                   {resendCd > 0 ? `Resend in ${resendCd}s` : "Resend code"}
                 </span>
@@ -483,7 +483,7 @@ export default function Login() {
               <span key={id}>
                 <span onClick={() => setLegalModal(id)}
                   style={{ ...S.footerLink, cursor:"pointer" }}>{label}</span>
-                {id !== "lm-legal" && <span style={{ margin:"0 5px", color:"#d1d5db" }}>·</span>}
+                {id !== "lm-legal" && <span style={{ margin:"0 5px", color:"var(--slate-border)" }}>·</span>}
               </span>
             ))}
           </div>

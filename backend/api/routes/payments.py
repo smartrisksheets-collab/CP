@@ -13,6 +13,7 @@ import re
 
 from api.deps import get_db, get_current_user, limiter
 from api.models import User, CreditTransaction
+from api.credits import new_expiry
 
 router = APIRouter()
 log    = logging.getLogger(__name__)
@@ -21,7 +22,6 @@ log    = logging.getLogger(__name__)
 _REFERENCE = re.compile(r"^[A-Za-z0-9._=-]{1,100}$")
 
 PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY")
-PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY")
 
 # ── Credit packs — single source of truth ─────────────────────
 # Amount in kobo (naira × 100)
@@ -83,7 +83,7 @@ async def _add_credits(
     result = await db.execute(
         update(User)
         .where(and_(User.email == email, User.tenant_id == tenant_id))
-        .values(credits=User.credits + credits, plan=pack)
+        .values(credits=User.credits + credits, plan=pack, credits_expire_at=new_expiry())  # D063
     )
     return result.rowcount
 

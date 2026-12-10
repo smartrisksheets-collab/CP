@@ -5,11 +5,11 @@ Everything is scoped to one tenant; one tenant never sees another tenant's issue
 import logging
 from datetime import date, datetime, timezone
 
-from sqlalchemy import and_, select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.history import normalise_rc
-from api.models import Issuer, IssuerPeriod
+from api.models import Assessment, Issuer, IssuerPeriod
 
 log = logging.getLogger(__name__)
 
@@ -40,9 +40,15 @@ async def load_periods(db: AsyncSession, tenant_id: int, rc_number) -> tuple[Iss
     issuer = await find_issuer(db, tenant_id, rc_number)
     if not issuer:
         return None, []
+    # Figures last written by an assessment the user deleted no longer feed history (D063)
     result = await db.execute(
         select(IssuerPeriod)
-        .where(and_(IssuerPeriod.issuer_id == issuer.id, IssuerPeriod.tenant_id == tenant_id))
+        .outerjoin(Assessment, Assessment.id == IssuerPeriod.assessment_id)
+        .where(and_(
+            IssuerPeriod.issuer_id == issuer.id,
+            IssuerPeriod.tenant_id == tenant_id,
+            or_(IssuerPeriod.assessment_id.is_(None), Assessment.deleted_at.is_(None)),
+        ))
         .order_by(IssuerPeriod.period_end.desc())
     )
     return issuer, [_period_dict(r) for r in result.scalars().all()]

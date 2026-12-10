@@ -56,6 +56,8 @@ class User(Base):
     credits            : Mapped[int]           = mapped_column(Integer, default=0)
     credits_expire_at  : Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     verified           : Mapped[bool]           = mapped_column(Boolean, default=False)
+    disabled_at        : Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # D061
+    disabled_by        : Mapped[str | None]      = mapped_column(Text, nullable=True)
     onboarding_role    : Mapped[Optional[str]]  = mapped_column(Text, nullable=True)
     onboarding_process : Mapped[Optional[str]]  = mapped_column(Text, nullable=True)
     onboarding_volume  : Mapped[Optional[str]]  = mapped_column(Text, nullable=True)
@@ -151,6 +153,8 @@ class CreditTransaction(Base):
     transaction_type     : Mapped[str]           = mapped_column(Text, default="purchase") # purchase | usage | refund | free
     assessment_id        : Mapped[Optional[int]] = mapped_column(ForeignKey("assessments.id"), nullable=True)
     status               : Mapped[str]           = mapped_column(Text, default="success") # success | failed | refunded
+    reason               : Mapped[str | None]    = mapped_column(Text, nullable=True)  # admin adjustments (D061)
+    actor                : Mapped[str | None]    = mapped_column(Text, nullable=True)  # admin who made the change
     expires_at           : Mapped[datetime]      = mapped_column(DateTime(timezone=True), nullable=False)
     created_at           : Mapped[datetime]      = mapped_column(DateTime(timezone=True), server_default=func.now())
 

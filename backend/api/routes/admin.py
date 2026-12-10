@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, func
+from sqlalchemy import select, and_, func, update
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
@@ -8,10 +8,14 @@ from datetime import datetime, timedelta, timezone
 from api.deps import get_db, require_admin, client_ip, CLIENT_IP_HEADER, TRUSTED_PROXY_HOPS
 from api.models import User, Assessment, CreditTransaction, EmailAllowlist
 from api.allowlist import normalize_email, is_personal, get_entry, is_revoked
+from api.credits import new_expiry
 
 router = APIRouter()
 
 CREDIT_EXPIRY_DAYS = 365
+
+# Admin counts match what users see in Past Assessments: finished and not deleted (D063)
+_FINISHED = (Assessment.status == "complete", Assessment.deleted_at.is_(None))
 
 
 # ── Schemas ───────────────────────────────────────────────────
@@ -19,6 +23,12 @@ class AdjustCreditsBody(BaseModel):
     email  : str
     amount : int    # positive = add, negative = remove
     reason : str
+
+MAX_ADJUSTMENT = 1000   # per change, either way (D061)
+
+
+class UserEmailBody(BaseModel):
+    email : str
 
 
 class SetRoleBody(BaseModel):
@@ -82,6 +92,9 @@ async def list_users(
             "credits"            : u.credits,
             "verified"           : u.verified,
             "accessRevoked"      : u.email in revoked,
+            "disabled"           : u.disabled_at is not None,
+            "disabledAt"         : u.disabled_at.isoformat() if u.disabled_at is not None else None,
+            "disabledBy"         : u.disabled_by,
             "createdAt"          : u.created_at.isoformat(),
             "onboardingRole"     : u.onboarding_role,
             "onboardingProcess"  : u.onboarding_process,
@@ -124,6 +137,7 @@ async def get_user(
         select(func.count(Assessment.id)).where(and_(
             Assessment.user_email == email.lower().strip(),
             Assessment.tenant_id  == current_user["tenant_id"],
+            *_FINISHED,
         ))
     )
     assessment_count = count_result.scalar()
@@ -141,6 +155,9 @@ async def get_user(
         "transactions"    : [
             {
                 "pack"             : t.pack,
+                "type"             : t.transaction_type,
+                "reason"           : t.reason,
+                "actor"            : t.actor,
                 "creditsAdded"     : t.credits_added,
                 "amountNaira"      : t.amount_kobo // 100,
                 "paystackReference": t.paystack_reference,
@@ -170,37 +187,101 @@ async def adjust_credits(
     if not user:
         raise HTTPException(status_code=404, detail="User not found.")
 
+    reason = str(body.reason or "").strip()
     if body.amount == 0:
         raise HTTPException(status_code=400, detail="Amount cannot be 0.")
+    if abs(body.amount) > MAX_ADJUSTMENT:
+        raise HTTPException(status_code=400, detail=f"Adjust by at most {MAX_ADJUSTMENT} credits at a time.")
+    if not reason:
+        raise HTTPException(status_code=400, detail="A reason is required.")
+    # Only a superadmin may add credits to their own account (D061)
+    if body.amount > 0 and user.email == current_user["email"] and current_user["role"] != "superadmin":
+        raise HTTPException(status_code=403, detail="You cannot add credits to your own account. Ask a superadmin.")
 
-    new_balance = user.credits + body.amount
-    if new_balance < 0:
-        raise HTTPException(status_code=400, detail=f"Cannot reduce credits below 0. Current balance: {user.credits}")
+    balance = user.credits   # read now: the rollback below expires the ORM object
+    # Atomic: a concurrent run or purchase cannot be lost, and the balance never goes below 0
+    updated = await db.execute(
+        update(User)
+        .where(and_(User.id == user.id, User.credits + body.amount >= 0))
+        .values(credits=User.credits + body.amount,
+                **({"credits_expire_at": new_expiry()} if body.amount > 0 else {}))   # D063
+        .returning(User.credits)
+    )
+    row = updated.fetchone()
+    if row is None:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail=f"Cannot reduce credits below 0. Current balance: {balance}")
 
-    user.credits = new_balance
-
-    # Log the manual adjustment
-    if body.amount > 0:
-        expires_at = datetime.now(timezone.utc) + timedelta(days=CREDIT_EXPIRY_DAYS)
-        db.add(CreditTransaction(
-            user_email    = body.email.lower().strip(),
-            tenant_id     = current_user["tenant_id"],
-            pack          = "manual",
-            credits_added = body.amount,
-            amount_kobo   = 0,
-            expires_at    = expires_at,
-            status        = "success",
-        ))
-
+    # Every change is logged, removals included, with who made it and why
+    now = datetime.now(timezone.utc)
+    db.add(CreditTransaction(
+        user_email       = user.email,
+        tenant_id        = current_user["tenant_id"],
+        pack             = "manual",
+        credits_added    = body.amount,
+        amount_kobo      = 0,
+        transaction_type = "adjustment",
+        expires_at       = now + timedelta(days=CREDIT_EXPIRY_DAYS) if body.amount > 0 else now,
+        status           = "success",
+        reason           = reason[:500],
+        actor            = current_user["email"],
+    ))
     await db.commit()
 
     return {
         "ok"        : True,
-        "email"     : body.email.lower().strip(),
+        "email"     : user.email,
         "adjustment": body.amount,
-        "newBalance": new_balance,
-        "reason"    : body.reason,
+        "newBalance": row[0],
+        "reason"    : reason[:500],
     }
+
+
+# ── POST /admin/users/disable and /enable ─────────────────────
+async def _target_user(db: AsyncSession, current_user: dict, raw_email: str) -> User:
+    email = str(raw_email or "").lower().strip()
+    if email == current_user["email"]:
+        raise HTTPException(status_code=400, detail="You cannot change your own access.")
+    result = await db.execute(
+        select(User).where(and_(User.email == email, User.tenant_id == current_user["tenant_id"]))
+    )
+    user = result.scalar_one_or_none()
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    if user.role == "superadmin" and current_user["role"] != "superadmin":
+        raise HTTPException(status_code=403, detail="Only a superadmin can change a superadmin's access.")
+    return user
+
+
+@router.post("/users/disable")
+async def disable_user(
+    body        : UserEmailBody,
+    current_user: dict         = Depends(require_admin),
+    db          : AsyncSession = Depends(get_db),
+):
+    """Cut a user's access at once, whatever their email domain (D061). Their data is kept."""
+    user = await _target_user(db, current_user, body.email)
+    if user.disabled_at is not None:
+        raise HTTPException(status_code=409, detail="This user is already disabled.")
+    user.disabled_at = datetime.now(timezone.utc)
+    user.disabled_by = current_user["email"]
+    await db.commit()
+    return {"ok": True, "email": user.email, "disabled": True}
+
+
+@router.post("/users/enable")
+async def enable_user(
+    body        : UserEmailBody,
+    current_user: dict         = Depends(require_admin),
+    db          : AsyncSession = Depends(get_db),
+):
+    user = await _target_user(db, current_user, body.email)
+    if user.disabled_at is None:
+        raise HTTPException(status_code=409, detail="This user is not disabled.")
+    user.disabled_at = None
+    user.disabled_by = None
+    await db.commit()
+    return {"ok": True, "email": user.email, "disabled": False}
 
 
 # ── POST /admin/users/role ────────────────────────────────────
@@ -233,6 +314,8 @@ async def set_role(
 
     if body.role == "admin" and await is_revoked(db, current_user["tenant_id"], user.email):
         raise HTTPException(status_code=400, detail="This user's access is revoked. Restore their email first.")
+    if body.role == "admin" and user.disabled_at is not None:
+        raise HTTPException(status_code=400, detail="This user is disabled. Enable them first.")
 
     user.role = body.role
     await db.commit()
@@ -250,10 +333,10 @@ async def list_assessments(
 ):
     result = await db.execute(
         select(Assessment)
-        .where(Assessment.tenant_id == current_user["tenant_id"])
+        .where(and_(Assessment.tenant_id == current_user["tenant_id"], *_FINISHED))
         .order_by(Assessment.created_at.desc())
-        .limit(min(limit, 200))
-        .offset(offset)
+        .limit(max(1, min(limit, 200)))
+        .offset(max(0, offset))
     )
     rows = result.scalars().all()
 
@@ -288,7 +371,7 @@ async def stats(
         ))
     )
     total_assessments = await db.execute(
-        select(func.count(Assessment.id)).where(Assessment.tenant_id == tenant_id)
+        select(func.count(Assessment.id)).where(and_(Assessment.tenant_id == tenant_id, *_FINISHED))
     )
     total_revenue = await db.execute(
         select(func.sum(CreditTransaction.amount_kobo)).where(and_(

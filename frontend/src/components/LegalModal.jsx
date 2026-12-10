@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 
-export const LEGAL = {
+const LEGAL = {
   "lm-privacy": {
     title: "Privacy Policy", date: "20 May 2026 · Version 1.1",
     body: [
@@ -56,16 +56,16 @@ export default function LegalModal({ id, onClose }) {
   return (
     <div onClick={(e) => e.target === e.currentTarget && onClose()}
          style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ background:"#fff", borderRadius:12, maxWidth:640, width:"100%", maxHeight:"80vh", overflowY:"auto", padding:"36px 40px", position:"relative", boxShadow:"0 24px 80px rgba(0,0,0,0.25)" }}>
-        <button onClick={onClose} style={{ position:"absolute", top:14, right:18, background:"none", border:"none", fontSize:22, cursor:"pointer", color:"#888", lineHeight:1 }}>
+      <div style={{ background:"var(--white)", borderRadius:12, maxWidth:640, width:"100%", maxHeight:"80vh", overflowY:"auto", padding:"36px 40px", position:"relative", boxShadow:"0 24px 80px rgba(0,0,0,0.25)" }}>
+        <button onClick={onClose} style={{ position:"absolute", top:14, right:18, background:"none", border:"none", fontSize:22, cursor:"pointer", color:"var(--muted)", lineHeight:1 }}>
           <X size={18} />
         </button>
         <h2 style={{ fontSize:20, fontWeight:"bold", color:"var(--primary)", marginBottom:6 }}>{doc.title}</h2>
-        <div style={{ fontSize:12, color:"#888", marginBottom:22 }}>Last updated: {doc.date}</div>
+        <div style={{ fontSize:12, color:"var(--muted)", marginBottom:22 }}>Last updated: {doc.date}</div>
         {doc.body.map(([heading, text], i) => (
           <div key={i}>
             {heading && <h3 style={{ fontSize:14, fontWeight:"bold", color:"var(--primary)", margin:"18px 0 6px" }}>{heading}</h3>}
-            <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.75, marginBottom:10, whiteSpace:"pre-line" }}>{text}</p>
+            <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75, marginBottom:10, whiteSpace:"pre-line" }}>{text}</p>
           </div>
         ))}
       </div>
