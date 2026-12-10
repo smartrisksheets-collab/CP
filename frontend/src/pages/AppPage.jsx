@@ -793,10 +793,65 @@ function FaqContent() {
   );
 }
 
+// One guide section: a titled card with a bullet list (used for the module sections)
+function GuideSection({ title, items, card, sectionTitle }) {
+  return (
+    <div style={card}>
+      <div style={sectionTitle}>{title}</div>
+      <ul style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8, margin:"12px 0 0 18px" }}>
+        {items.map((t, i) => <li key={i} style={{ marginBottom:4 }}>{t}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 function UserGuidePage({ onBack }) {
   const { tenant } = useTenant();
+  const { user } = useAuth();
   const { multi } = useProductCopy();
   const historyOn = !!tenant?.historyMode && tenant.historyMode !== "off";
+  const fiOn      = !!tenant?.fiMode && tenant.fiMode !== "off";
+  const isAdmin   = ["admin", "superadmin"].includes(user?.role);
+  const MODULES = [
+    multi && ["Corporate Bonds and Notes", [
+      "Upload the pricing supplement or term sheet and the terms (coupon, maturity, security, issue size and so on) are read into a form you can correct, or type them in. Where a document covers several series, the one on offer is picked.",
+      "The same 12-ratio, 56-point model is used. It was calibrated on commercial paper issuers, so for a bond the report says the score is indicative.",
+      "The narrative judges the issuer over the bond's full tenor, and the PDF adds a bond / note terms grid.",
+    ]],
+    multi && ["Loans and Facilities: Repayment Check", [
+      "For companies with financial statements only, not individual borrowers.",
+      "The repayment check adds the facility's first 12 months of principal and interest to the debt the company already services, and shows three readings today and with the facility: debt service cover (guide 1.5x), net debt / EBITDA (guide 2.0x) and interest cover (guide 5.0x).",
+      "Each reading is within the guide, near it, or outside it. Overall: Comfortable (all within), Tight, or Stretched (any outside or not measurable). The 56-point score is shown as indicative.",
+      "Equal instalments, equal principal, bullet and revolving facilities are handled; a moratorium is interest only. A bullet beyond 12 months has no principal in the year, and covenants are recorded but not tested.",
+      "If the reported finance cost is far from what the loans at their stated rates imply (below half or above double), the check flags it and shows the cover at the stated rates.",
+      "A foreign-currency facility is checked on its naira equivalent at the rate you enter. A weaker naira would raise the cost, which the check does not test.",
+    ]],
+    multi && ["General Review: Health Report", [
+      "A financial health check of a customer or counterparty, with no instrument and no pass or fail.",
+      "The health score is the share of the scored points achieved: Strong at 75% or more, Fair at 40% or more, Weak below that, overall and for each dimension.",
+      "The report lists strengths (ratios at full marks) and watch points (weak ratios) and gives an Overall View instead of a recommendation.",
+    ]],
+    historyOn && ["Issuer History and 3-Year Trend", [
+      "Add the RC number on Upload. With the most recent and the previous year's audited statements, you get three years, because each statement carries the year before as a comparative.",
+      "After a finished assessment, each year's reviewed figures are saved for that RC number within your organisation, so the next assessment only needs the missing years. Deleted assessments no longer count.",
+      "Where two documents give the same year, the scored statement wins its own year; otherwise audited beats unaudited, then the newer document. A difference over 2% is shown as a restatement note.",
+      "The trend (Improving, Stable or Weakening) looks at direction, stability of the EBITDA margin and red flags such as loss years or negative operating cash flow. It is indicative: it is shown in the app and the report but never changes the 56-point score.",
+      "A half-year interim is an early warning only. If a check is triggered (for example net income margin down more than 2 points on the same half last year), the Scores step asks for your comment, which is printed in the report.",
+      "One-off items can be entered per year on Review Data with a required reason. They are removed from the trend only, not from the score.",
+    ]],
+    fiOn && ["Financial Institutions: FI Ratios", [
+      "Pick the sector on Upload. For financial services (banks, finance companies, microfinance banks, leasing companies and lending fintechs), choose it before the statements are read so the extra figures (loans, Stage 3 loans, impairment, deposits, capital and liquidity ratios) are extracted. Payments fintechs keep the standard ratios only.",
+      "Review Data shows a suggested sector from the company's principal activity when it differs from yours. Nothing changes until you click Use.",
+      "If a company tagged as financial services shows no loan book or deposits, it is flagged as not looking like a lender and no FI ratios are shown.",
+      "The 11 FI ratios appear on Scores, Result and the PDF as indicative. They never change the 56-point score. Peer medians appear only once they have been checked against filed statements.",
+    ]],
+    isAdmin && ["Admin Panel", [
+      "Open it from the menu. Users lists everyone in your organisation with their credits, status and assessments.",
+      "Adjust Credits needs a reason, is limited to 1,000 per change and cannot take a balance below zero. Every change is logged with who made it. Admins cannot add credits to themselves.",
+      "Disable signs a user out and blocks sign-in until you Enable them again; their data is kept. You cannot disable yourself, and a disabled user cannot be made admin.",
+      "Test emails: personal addresses (Gmail, Yahoo, Outlook and similar) can only register once added here. Revoke blocks that user until added again.",
+    ]],
+  ].filter(Boolean);
   const RATIOS = [
     ["Acid-Test Ratio",         2,  "(Current assets − inventory − prepayments) ÷ current liabilities. Can the company meet short-term obligations from liquid assets alone? A stricter test than the current ratio.",        "> 1.0x"],
     ["Current Ratio",           3,  "Current assets ÷ current liabilities. How many times short-term assets cover short-term obligations.", "≥ 1.5x"],
@@ -878,6 +933,10 @@ function UserGuidePage({ onBack }) {
             ))}
           </div>
         </div>
+
+        {MODULES.map(([title, items]) => (
+          <GuideSection key={title} title={title} items={items} card={card} sectionTitle={sectionTitle} />
+        ))}
 
         {/* Credits */}
         <div style={card}>

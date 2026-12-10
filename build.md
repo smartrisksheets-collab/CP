@@ -15,4 +15,5 @@
 ## 2026-12-10 User Guide rewrite and terms-read fix (D066)
 - frontend/src/pages/AppPage.jsx (UserGuidePage, FaqContent); backend/api/routes/assessment.py (_check_terms_access); backend/tests/test_money_leaks.py (+1 test, fails without the fix)
 - Checks: pytest 267 passed on PostgreSQL 16; eslint 0 errors; npm run build passed; guide rendered in Chromium with mocked API for a multi-service tenant and a CP-only tenant
+- Module sections added after (GuideSection at module scope); rendered with all modules on and with all off
 - Not tested in sandbox: live tenant settings
