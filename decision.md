@@ -51,6 +51,7 @@
 - D048 2026-11-12 Model v2.1: Acid-Test full marks above 1.0x
 - D049 2026-11-12 Score table: Benchmark | Result | Band | Score, amber for partial scores, model version under the total
 - D058 2026-12-07 PDFs over 20MB are compressed in the browser before upload
+- D059 2026-12-10 Every AI run is paid once: no-draft runs charged, drafts claimed, term reads need credits, payments bound to the payer
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -250,3 +251,12 @@ Found 2026-11-15 while checking what a client sees when credits run out. A credi
 User decision 2026-12-07 (option chosen over a Compress button or a page range picker): a PDF over the 20MB slot limit is compressed in the browser instead of being refused. frontend/src/utils/pdfCompress.js renders each page with PDF.js (already loaded) to a JPEG, 2000px on the long side at quality 0.72, then 1600px at 0.55 if still too big, and writes a new image-only PDF with a built-in writer (no new dependency). The upload card shows "Compressed from X MB to Y MB". The backend limit (backend/api/documents.py, 20MB, keeps the Claude request under 32MB) is unchanged.
 Trade-off: the compressed file has no text layer, so Claude reads it as a scan (already supported); text PDFs may cost a few more tokens. Content checks (keywords, client name, scan count, statement year) run on the original file (doc.source).
 Edge cases: password-protected or damaged PDFs get the existing messages; over 600 pages is refused before rendering; a pass stops as soon as its JPEGs pass the limit; if neither pass fits, or rendering fails or runs out of memory, the user sees the size error asking for the statements section only; rotated pages keep their orientation (viewport includes /Rotate); files at or under 20MB are untouched. The prior years total (30MB, HISTORY_MAX_TOTAL_MB) still applies across history slots.
+
+## D059 Every AI run is paid once, and payments credit only the payer
+Audit 2026-12-10 (/mnt/project-files/security/audit-2026-12-10.md, H1, M1, M3, M10, X1, X2, X6, X8). User asked to apply Phase A to dev.
+- /assessment/run: a run that finishes the user's own draft claims it atomically (status "running"), so a double click or retry cannot run it twice; a failed run puts it back to "draft". A claim older than 15 minutes counts as abandoned. Any other run (no draft, someone else's draft, deleted or missing draft) is charged one credit before the AI call and refunded if it fails. A second run on a running draft gets 409. Past Assessments lists neither drafts nor running rows.
+- /assessment/extract: the debit is linked to its draft; any failure after the charge (not only the figures call) refunds it. The old backfill that linked every unlinked debit to the next finished assessment is gone. Debits from before this change keep a null assessment_id.
+- /assessment/extract-cp and /extract-terms: still free, but need at least one credit.
+- DELETE /assessment/{id}?draft_only=true deletes only a draft. The app's New Assessment, Change service and Discard use it; Past Assessments delete is unchanged. Change service keeps a paid draft and offers it on the service chooser (Resume or Discard) instead of deleting it.
+- /payments/verify: the Paystack metadata email and tenant must match the caller and currency must be NGN, else 403/400; an already credited reference is shown only to its owner; references are limited to letters, digits and . _ = -. Webhook: currency checked; a payer with no account is logged and nothing is stored; unexpected errors return 500 so Paystack retries.
+Edge cases: double click and retry on Run, AI failure after charge, 0 credits, server restart mid-run, another user's draft id, deleted or expired draft, cross-tenant reference, duplicate webhook, webhook for unknown email, database error in webhook, legacy unlinked debits, finished assessments sharing the draft's id.

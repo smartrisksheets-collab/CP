@@ -2,6 +2,7 @@ import asyncio
 import inspect
 import io
 import os
+from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException, UploadFile
@@ -84,7 +85,7 @@ class _Calls:
 
 def _patch_route(monkeypatch, calls: _Calls, extract_result=None, extract_error=None):
     async def get_user(*_):
-        return object()
+        return SimpleNamespace(id=1)
 
     async def check_quota(*_):
         return None
@@ -93,7 +94,7 @@ def _patch_route(monkeypatch, calls: _Calls, extract_result=None, extract_error=
         calls.charged += 1
         return 7
 
-    async def refund(_user, debit_id, _db):
+    async def refund(_user_id, debit_id, _db):
         assert debit_id == 7
         calls.refunded += 1
 
@@ -116,12 +117,18 @@ def _patch_route(monkeypatch, calls: _Calls, extract_result=None, extract_error=
     monkeypatch.setattr(assessment, "_instrument_mode", history_off)
 
 
+class _FakeDB:
+    # The route rolls back before refunding (D059); nothing else touches the database here
+    async def rollback(self):
+        return None
+
+
 def _run_extract(financial, rating=None):
     route = inspect.unwrap(assessment.extract)  # skip the rate limiter wrapper
     return asyncio.run(route(
         request=None, financial_pdf=financial, rating_pdf=rating, cp_terms_pdf=None,
         prior_pdf=None, older_pdf=None, interim_pdf=None, rc_number=None, sector=None, instrument=None,
-        client_name=None, draft_id=None, current_user={"email": "a@b.c", "tenant_id": 1}, db=None,
+        client_name=None, draft_id=None, current_user={"email": "a@b.c", "tenant_id": 1}, db=_FakeDB(),
     ))
 
 

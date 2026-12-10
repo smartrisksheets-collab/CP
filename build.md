@@ -106,3 +106,9 @@
 - Checks: npm ci; npm run build; eslint clean on changed files; Chromium test: 52.9MB 10-page scan to 5.5MB in 8s, reopened by PDF.js, pypdf and poppler; second pass used at a 2MB cap; error returned at 0.5MB; damaged file message
 - Decision: D058
 
+## 2026-12-10 Phase A: credit and payment leaks (D059)
+- backend/api/routes/assessment.py: no-draft runs charged and refunded on failure, draft claim (running) with 409 on a second run, debit linked to its draft at /extract, refund on any failure after the charge, credit gate on extract-cp and extract-terms, DELETE draft_only, history excludes running rows
+- backend/api/routes/payments.py: verify bound to payer, tenant and NGN, reference format check, webhook retries on errors and stores nothing for unknown payers, logging instead of print
+- frontend/src/api/client.js deleteDraft; frontend/src/pages/AppPage.jsx screen resets delete only drafts, Change service keeps the paid draft
+- Tests: new backend/tests/test_money_leaks.py (18), test_documents.py adjusted; pytest 222 passed on PostgreSQL 16; npm run build passed; eslint shows no new errors in touched files (13 existing remain)
+- Not tested in sandbox: real Paystack verify and webhook, real Claude calls
