@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, update
+from sqlalchemy import select, and_, update, func
 from jose import jwt
-from passlib.context import CryptContext
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 import secrets
@@ -11,14 +10,16 @@ import os
 import resend
 import hmac
 from fastapi import Request
-from api.db import SessionLocal
 from api.models import Tenant, User, OTP
 from api.allowlist import is_revoked
-from api.deps import get_db, get_current_user, get_current_user, JWT_SECRET, JWT_ALGORITHM, limiter
+from api.deps import get_db, get_current_user, JWT_SECRET, JWT_ALGORITHM, limiter
 
 router = APIRouter()
 
 import hashlib
+import logging
+
+log = logging.getLogger(__name__)
 
 REVOKED_MSG = "Your access has been revoked. Contact your administrator."
 
@@ -31,6 +32,8 @@ def _verify_otp_hash(plain: str, hashed: str) -> bool:
 
 resend.api_key = os.getenv("RESEND_API_KEY")
 OTP_EXPIRY_MINUTES = 10
+OTP_WINDOW_MINUTES = 15
+OTP_MAX_PER_WINDOW = 3
 
 
 # ── Schemas ───────────────────────────────────────────────────
@@ -97,8 +100,8 @@ async def _send_otp_email(email: str, otp: str, tenant_name: str):
             """,
         })
     except Exception as e:
-        # Log but don't expose email provider errors to client
-        print(f"[OTP email error] {e}")
+        # Log but don't expose email provider errors to client; no address in the log (S17)
+        log.error("OTP email failed: %s", type(e).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Failed to send verification email. Please try again.",
@@ -109,7 +112,6 @@ async def _send_otp_email(email: str, otp: str, tenant_name: str):
 @router.post("/request-otp")
 @limiter.limit("5/minute")
 async def request_otp(request: Request, body: OTPRequestBody, db: AsyncSession = Depends(get_db)):
-    print(f"[request_otp] email={body.email} hostname={body.hostname}")
     # 1. Resolve tenant
     result = await db.execute(select(Tenant).where(Tenant.hostname == body.hostname))
     tenant = result.scalar_one_or_none()
@@ -142,6 +144,21 @@ async def request_otp(request: Request, body: OTPRequestBody, db: AsyncSession =
         )
     if await is_revoked(db, tenant.id, existing_user.email):
         raise HTTPException(status_code=403, detail=REVOKED_MSG)
+
+    # 3b. Per-account limit, independent of IP (D060): at most OTP_MAX_PER_WINDOW codes in
+    # OTP_WINDOW_MINUTES, so guessing stays bounded (5 tries per code) whatever the rate limiter sees
+    recent = await db.execute(
+        select(func.count(OTP.id)).where(and_(
+            OTP.email      == body.email.lower(),
+            OTP.tenant_id  == tenant.id,
+            OTP.created_at >= datetime.now(timezone.utc) - timedelta(minutes=OTP_WINDOW_MINUTES),
+        ))
+    )
+    if recent.scalar_one() >= OTP_MAX_PER_WINDOW:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many codes requested for this email. Wait {OTP_WINDOW_MINUTES} minutes and try again.",
+        )
 
     # 4. Invalidate any existing unused OTPs for this email + tenant
     existing = await db.execute(

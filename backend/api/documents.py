@@ -43,13 +43,15 @@ async def read_document(files: list[UploadFile], label: str) -> list[dict]:
         _reject(label, "upload one PDF per document.")
 
     upload  = files[0]
-    content = await upload.read()
+    limit   = int(MAX_DOCUMENT_MB * 1024 * 1024)
+    # Read at most one byte past the limit, so an oversized file never sits whole in memory (D060)
+    content = await upload.read(limit + 1)
     if not content:
         _reject(label, f"{upload.filename or 'the file'} is empty.")
+    if len(content) > limit:
+        _reject(label, f"upload exceeds the {MAX_DOCUMENT_MB}MB limit.", 413)
     if sniff_media_type(content) is None:
         _reject(label, ("photos are no longer accepted; " if _is_image(content) else "") + PDF_ONLY, 415)
-    if len(content) > MAX_DOCUMENT_MB * 1024 * 1024:
-        _reject(label, f"upload exceeds the {MAX_DOCUMENT_MB}MB limit.", 413)
 
     return [{
         "type"  : "document",

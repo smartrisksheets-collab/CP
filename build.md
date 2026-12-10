@@ -106,3 +106,15 @@
 - Checks: npm ci; npm run build; eslint clean on changed files; Chromium test: 52.9MB 10-page scan to 5.5MB in 8s, reopened by PDF.js, pypdf and poppler; second pass used at a 2MB cap; error returned at 0.5MB; damaged file message
 - Decision: D058
 
+## 2026-12-10 Phase A: credit and payment leaks (D059)
+- backend/api/routes/assessment.py: no-draft runs charged and refunded on failure, draft claim (running) with 409 on a second run, debit linked to its draft at /extract, refund on any failure after the charge, credit gate on extract-cp and extract-terms, DELETE draft_only, history excludes running rows
+- backend/api/routes/payments.py: verify bound to payer, tenant and NGN, reference format check, webhook retries on errors and stores nothing for unknown payers, logging instead of print
+- frontend/src/api/client.js deleteDraft; frontend/src/pages/AppPage.jsx screen resets delete only drafts, Change service keeps the paid draft
+- Tests: new backend/tests/test_money_leaks.py (18), test_documents.py adjusted; pytest 222 passed on PostgreSQL 16; npm run build passed; eslint shows no new errors in touched files (13 existing remain)
+- Not tested in sandbox: real Paystack verify and webhook, real Claude calls
+
+## 2026-12-10 Phase B: abuse limits (D060)
+- backend/api/deps.py client_ip; backend/api/routes/admin.py GET /admin/client-ip; backend/main.py BodySizeLimit; backend/api/documents.py capped read; backend/api/routes/auth.py per-email code limit; backend/api/routes/register.py resend throttle; logging and generic errors in auth, register, claude.py, assessment.py report; unused imports removed in touched files
+- backend/requirements.txt: fastapi 0.166.0, starlette 1.10.0, python-multipart 0.0.34, passlib removed
+- Tests: new backend/tests/test_abuse_limits.py (8); pytest 230 passed on PostgreSQL 16 with a fresh venv; uvicorn starts, /health 200, oversized request 413; pip-audit now flags only python-jose, ecdsa, python-dotenv, weasyprint (Phase F)
+- Not tested in sandbox: Render's real X-Forwarded-For chain (check GET /admin/client-ip after deploy), Render body limits

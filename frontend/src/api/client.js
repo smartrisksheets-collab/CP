@@ -251,6 +251,10 @@ export const getHistory = (page = 1, pageSize = 20) =>
 export const deleteAssessment = (id) =>
   api.delete(`/assessment/${id}`);
 
+// Deletes only an unfinished draft; a finished assessment with this id is kept
+export const deleteDraft = (id) =>
+  api.delete(`/assessment/${id}`, { params: { draft_only: true } });
+
 export const getAssessment = (id) =>
   api.get(`/assessment/${id}`);
 

@@ -118,8 +118,8 @@ export default function AppPage() {
 
   function handleNewAssessment() {
     if (draftId) {
-      import("../api/client.js").then(({ deleteAssessment }) => {
-        deleteAssessment(draftId).catch(() => {});
+      import("../api/client.js").then(({ deleteDraft }) => {
+        deleteDraft(draftId).catch(() => {});
       });
     }
     setFigures({});
@@ -137,10 +137,15 @@ export default function AppPage() {
     } catch {}
   }
 
-  function startNew() {
-    if (draftId) {
-      import("../api/client.js").then(({ deleteAssessment }) => {
-        deleteAssessment(draftId).catch(() => {});
+  // keepDraft: "Change service" leaves the paid draft in place and offers it again (D059)
+  function startNew(keepDraft = false) {
+    const kept = keepDraft && draftId && !assessmentId
+      ? { id: draftId, clientName: clientInfo.clientName, figures, createdAt: new Date().toISOString() }
+      : null;
+    if (draftId && !kept) {
+      // Only a draft is deleted; once run, the same id is the finished assessment (D059)
+      import("../api/client.js").then(({ deleteDraft }) => {
+        deleteDraft(draftId).catch(() => {});
       });
     }
     setStepRaw(0);
@@ -152,7 +157,7 @@ export default function AppPage() {
     setExtractedFigures(null);
     setScoredFiguresKey(null);
     setDraftId(null);
-    setDraftOffer(null);
+    setDraftOffer(kept);
     setUploadSubStep(0);
     try {
       [
@@ -184,8 +189,8 @@ export default function AppPage() {
   }
 
   function handleDraftDiscard(draft) {
-    import("../api/client.js").then(({ deleteAssessment }) => {
-      deleteAssessment(draft.id).catch(() => {});
+    import("../api/client.js").then(({ deleteDraft }) => {
+      deleteDraft(draft.id).catch(() => {});
     });
     setDraftOffer(null);
   }
@@ -462,7 +467,7 @@ export default function AppPage() {
         clientInfo={clientInfo}
         instrument={service || "cp"}
         onBack={() => setStep(2)}
-        onNew={startNew}
+        onNew={() => startNew()}
       />
     );
   }
@@ -609,12 +614,12 @@ export default function AppPage() {
             </div>
             <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.75, marginBottom:20 }}>
               {confirmNewTop === "service"
-                ? "This clears the current assessment so you can pick another service. Make sure you have downloaded any report you need."
+                ? "This clears the screen so you can pick another service. Statements already read stay saved as an unfinished assessment you can resume. Make sure you have downloaded any report you need."
                 : "This will clear all current data. Make sure you have downloaded your report before proceeding."}
             </p>
             <div style={{ display:"flex", gap:10, justifyContent:"flex-end" }}>
               <button onClick={() => setConfirmNewTop(false)} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#5A5A5A", fontFamily:"Arial,sans-serif" }}>Cancel</button>
-              <button onClick={() => { setConfirmNewTop(false); startNew(); }} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"#1F2854", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>{confirmNewTop === "service" ? "Yes, change service" : "Yes, start new"}</button>
+              <button onClick={() => { setConfirmNewTop(false); startNew(confirmNewTop === "service"); }} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"#1F2854", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>{confirmNewTop === "service" ? "Yes, change service" : "Yes, start new"}</button>
             </div>
           </div>
         </div>

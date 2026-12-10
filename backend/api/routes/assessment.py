@@ -5,7 +5,7 @@ import json
 import logging
 import os
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, update
+from sqlalchemy import select, and_, or_, update
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone, timedelta
@@ -132,13 +132,60 @@ async def _decrement_credits(user: User, db: AsyncSession, assessment_id: int = 
     return debit_id
 
 
-async def _refund_credit(user: User, debit_id: int, db: AsyncSession) -> None:
-    """Give back a credit whose extraction failed and mark its ledger debit refunded."""
-    await db.execute(update(User).where(User.id == user.id).values(credits=User.credits + 1))
+async def _refund_credit(user_id: int, debit_id: int, db: AsyncSession) -> None:
+    """Give back a credit whose extraction or run failed and mark its ledger debit refunded.
+    Takes the id, not the User: after a rollback the ORM object is expired and cannot be read."""
+    await db.execute(update(User).where(User.id == user_id).values(credits=User.credits + 1))
     await db.execute(
         update(CreditTransaction)
         .where(CreditTransaction.id == debit_id)
         .values(status="refunded")
+    )
+    await db.commit()
+
+
+async def _link_debit(debit_id: int, assessment_id: int, db: AsyncSession) -> None:
+    """Tie a ledger debit to the assessment it paid for (D059)."""
+    await db.execute(
+        update(CreditTransaction)
+        .where(CreditTransaction.id == debit_id)
+        .values(assessment_id=assessment_id)
+    )
+    await db.commit()
+
+
+# A draft claimed by /run is "running"; a claim older than this is treated as abandoned
+# (server restart mid-run) so the paid draft is not lost
+RUN_CLAIM_MINUTES = 15
+
+
+async def _claim_draft(draft_id: int, email: str, tenant_id: int, db: AsyncSession) -> bool:
+    """Atomically mark the user's draft as running. False if it is missing or already running."""
+    stale  = datetime.now(timezone.utc) - timedelta(minutes=RUN_CLAIM_MINUTES)
+    result = await db.execute(
+        update(Assessment)
+        .where(and_(
+            Assessment.id         == draft_id,
+            Assessment.user_email == email,
+            Assessment.tenant_id  == tenant_id,
+            Assessment.deleted_at.is_(None),
+            or_(Assessment.status == "draft",
+                and_(Assessment.status == "running", Assessment.updated_at < stale)),
+        ))
+        .values(status="running", updated_at=datetime.now(timezone.utc))
+        .returning(Assessment.id)
+    )
+    claimed = result.fetchone() is not None
+    await db.commit()
+    return claimed
+
+
+async def _release_draft(draft_id: int, db: AsyncSession) -> None:
+    """Put a claimed draft back after a failed run, so the user can try again without paying."""
+    await db.execute(
+        update(Assessment)
+        .where(and_(Assessment.id == draft_id, Assessment.status == "running"))
+        .values(status="draft")
     )
     await db.commit()
 
@@ -293,8 +340,21 @@ async def extract(
                        "Upload smaller PDFs (only the financial statements pages) or fewer documents.",
             )
 
+    user_id  = user.id
     debit_id = await _decrement_credits(user, db)
+    try:
+        return await _extract_after_charge(
+            debit_id, fin_doc, rating_doc, cp_doc, history_docs, mode, sector,
+            client_name, rc_number, instrument, terms, draft_id, current_user, db)
+    except BaseException:
+        # Any failure after the charge gives the credit back (D059)
+        await db.rollback()
+        await _refund_credit(user_id, debit_id, db)
+        raise
 
+
+async def _extract_after_charge(debit_id, fin_doc, rating_doc, cp_doc, history_docs, mode, sector,
+                                client_name, rc_number, instrument, terms, draft_id, current_user, db) -> dict:
     # The scored statement and the history documents are read in parallel. Only the
     # scored statement can fail the extraction; a failed history document is a warning.
     gate = asyncio.Semaphore(HISTORY_AI_CONCURRENCY)
@@ -318,7 +378,6 @@ async def extract(
     fi_outcome = outcomes.pop() if sector in FI_SECTORS else None
 
     if isinstance(outcomes[0], BaseException):
-        await _refund_credit(user, debit_id, db)
         if isinstance(outcomes[0], RuntimeError):
             raise HTTPException(status_code=502, detail=str(outcomes[0]))
         raise outcomes[0]
@@ -407,6 +466,12 @@ async def extract(
     await db.commit()
     await db.refresh(draft)
     result["draftId"] = draft.id
+    try:
+        await _link_debit(debit_id, draft.id, db)
+    except Exception:
+        # The draft is saved and paid for; a ledger link failure must not refund it
+        await db.rollback()
+        log.exception("Linking debit %s to draft %s failed", debit_id, draft.id)
 
     return result
 
@@ -420,6 +485,8 @@ async def extract_cp(
     current_user : dict             = Depends(get_current_user),
     db           : AsyncSession     = Depends(get_db),
 ):
+    # Not charged, but only users with credits may use the AI (D059)
+    await _check_quota(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
     cp_doc = await read_document(cp_terms_pdf, "CP terms")
     try:
         cp_terms = await extract_cp_terms(cp_doc)
@@ -443,6 +510,7 @@ async def extract_terms(
         raise HTTPException(status_code=400, detail="Terms can be read from a document for bonds and notes only.")
     if await _instrument_mode(current_user["tenant_id"], db) == "off":
         raise HTTPException(status_code=403, detail="Bond assessments are not switched on for this workspace.")
+    await _check_quota(await _get_user(current_user["email"], current_user["tenant_id"], db), db)
     doc = await read_document(terms_pdf, "Bond terms")
     try:
         terms = await extract_bond_terms(doc)
@@ -511,13 +579,6 @@ async def run_assessment(
                 "clientInfo"  : {**body.clientInfo, "totalScore": completed.total_score, "eligible": completed.eligible},
             }
 
-    # The credit is taken when the statements are read (/extract), so a run that finishes the
-    # user's own draft needs no further credit; only a run without a draft is checked (D057)
-    paid_draft = (await _get_draft(body.draftId, current_user["email"], current_user["tenant_id"], db)
-                  if body.draftId else None)
-    if not paid_draft:
-        await _check_quota(user, db)
-
     figures      = normalise_rates(body.figures)
     instrument   = _apply_instrument(figures, await _instrument_mode(current_user["tenant_id"], db))
     score_result = compute_all_ratios(figures)
@@ -539,81 +600,103 @@ async def run_assessment(
         "history"   : history,
     }
 
+    # Pay for the run (D059). A run that finishes the user's own draft was paid at /extract; it
+    # claims the draft, so a double click or retry cannot run it twice. Any other run costs a credit.
+    user_id  = user.id
+    claimed  = bool(body.draftId) and await _claim_draft(
+        body.draftId, current_user["email"], current_user["tenant_id"], db)
+    debit_id = None
+    if not claimed:
+        if body.draftId:
+            state = (await db.execute(
+                select(Assessment.status).where(and_(
+                    Assessment.id         == body.draftId,
+                    Assessment.user_email == current_user["email"],
+                    Assessment.tenant_id  == current_user["tenant_id"],
+                    Assessment.deleted_at.is_(None),
+                ))
+            )).scalar_one_or_none()
+            if state == "running":
+                raise HTTPException(status_code=409, detail="This assessment is already running. Wait for it to finish.")
+        await _check_quota(user, db)
+        debit_id = await _decrement_credits(user, db)
+
     try:
         narrative = await generate_narrative(
             figures,
             score_result["ratios"],
             client_info,
         )
-    except RuntimeError as e:
-        raise HTTPException(status_code=502, detail=str(e))
 
-    # Update existing draft or create new assessment
-    assessment = None
-    if body.draftId:
-        assessment = await _get_draft(
-            body.draftId, current_user["email"], current_user["tenant_id"], db
-        )
+        # Finish the claimed draft or create a new assessment
+        assessment = None
+        if claimed:
+            assessment = (await db.execute(
+                select(Assessment).where(and_(Assessment.id == body.draftId, Assessment.status == "running"))
+            )).scalar_one_or_none()
 
-    if assessment:
-        assessment.client_name       = body.clientInfo.get("clientName")
-        assessment.credit_rating     = body.clientInfo.get("creditRating")
-        assessment.review_date       = body.clientInfo.get("reviewDate")
-        assessment.total_score       = score_result["total_score"]
-        assessment.max_score         = score_result["max_score"]
-        assessment.model_version     = score_result["model_version"]
-        assessment.eligible          = score_result["eligible"]
-        assessment.figures           = figures
-        assessment.extracted_figures = body.extractedFigures
-        assessment.ratios            = score_result["ratios"]
-        assessment.narrative         = narrative
-        assessment.history           = history
-        assessment.rc_number         = (history or {}).get("rcNumber")
-        assessment.sector            = sector
-        assessment.fi                = fi
-        assessment.instrument        = instrument
-        assessment.status            = "complete"
-        assessment.updated_at        = datetime.now(timezone.utc)
-    else:
-        assessment = Assessment(
-            user_email        = current_user["email"],
-            tenant_id         = current_user["tenant_id"],
-            client_name       = body.clientInfo.get("clientName"),
-            credit_rating     = body.clientInfo.get("creditRating"),
-            review_date       = body.clientInfo.get("reviewDate"),
-            total_score       = score_result["total_score"],
-            max_score         = score_result["max_score"],
-            model_version     = score_result["model_version"],
-            eligible          = score_result["eligible"],
-            figures           = figures,
-            extracted_figures = body.extractedFigures,
-            ratios            = score_result["ratios"],
-            narrative         = narrative,
-            history           = history,
-            rc_number         = (history or {}).get("rcNumber"),
-            sector            = sector,
-            fi                = fi,
-            instrument        = instrument,
-            status            = "complete",
-        )
-        db.add(assessment)
+        if assessment:
+            assessment.client_name       = body.clientInfo.get("clientName")
+            assessment.credit_rating     = body.clientInfo.get("creditRating")
+            assessment.review_date       = body.clientInfo.get("reviewDate")
+            assessment.total_score       = score_result["total_score"]
+            assessment.max_score         = score_result["max_score"]
+            assessment.model_version     = score_result["model_version"]
+            assessment.eligible          = score_result["eligible"]
+            assessment.figures           = figures
+            assessment.extracted_figures = body.extractedFigures
+            assessment.ratios            = score_result["ratios"]
+            assessment.narrative         = narrative
+            assessment.history           = history
+            assessment.rc_number         = (history or {}).get("rcNumber")
+            assessment.sector            = sector
+            assessment.fi                = fi
+            assessment.instrument        = instrument
+            assessment.status            = "complete"
+            assessment.updated_at        = datetime.now(timezone.utc)
+        else:
+            assessment = Assessment(
+                user_email        = current_user["email"],
+                tenant_id         = current_user["tenant_id"],
+                client_name       = body.clientInfo.get("clientName"),
+                credit_rating     = body.clientInfo.get("creditRating"),
+                review_date       = body.clientInfo.get("reviewDate"),
+                total_score       = score_result["total_score"],
+                max_score         = score_result["max_score"],
+                model_version     = score_result["model_version"],
+                eligible          = score_result["eligible"],
+                figures           = figures,
+                extracted_figures = body.extractedFigures,
+                ratios            = score_result["ratios"],
+                narrative         = narrative,
+                history           = history,
+                rc_number         = (history or {}).get("rcNumber"),
+                sector            = sector,
+                fi                = fi,
+                instrument        = instrument,
+                status            = "complete",
+            )
+            db.add(assessment)
 
-    await db.commit()
-    await db.refresh(assessment)
+        await db.commit()
+        await db.refresh(assessment)
+    except BaseException as e:
+        # A failed run gives back what it took: the draft, or the credit (D059)
+        await db.rollback()
+        if claimed:
+            await _release_draft(body.draftId, db)
+        if debit_id is not None:
+            await _refund_credit(user_id, debit_id, db)
+        if isinstance(e, RuntimeError):
+            raise HTTPException(status_code=502, detail=str(e)) from e
+        raise
 
-    # Back-fill assessment_id on the ledger debit row
-    await db.execute(
-        update(CreditTransaction)
-        .where(and_(
-            CreditTransaction.user_email        == current_user["email"],
-            CreditTransaction.tenant_id         == current_user["tenant_id"],
-            CreditTransaction.transaction_type  == "usage",
-            CreditTransaction.status            == "success",
-            CreditTransaction.assessment_id     == None,
-        ))
-        .values(assessment_id=assessment.id)
-    )
-    await db.commit()
+    if debit_id is not None:
+        try:
+            await _link_debit(debit_id, assessment.id, db)
+        except Exception:
+            await db.rollback()
+            log.exception("Linking debit %s to assessment %s failed", debit_id, assessment.id)
 
     # Keep the reviewed figures for the next assessment of this issuer. A storage
     # failure never fails the run: the result is already saved.
@@ -674,8 +757,10 @@ async def generate_report(
 
     try:
         pdf_bytes = build_pdf(target)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"PDF generation failed: {e}")
+    except Exception:
+        # Internals stay in the log, not the browser (D060)
+        log.exception("PDF generation failed for assessment %s", assessment.id)
+        raise HTTPException(status_code=500, detail="The PDF report could not be built. Please try again or contact support.")
 
     filename = f"SmartRisk_{(assessment.client_name or 'Report').replace(' ', '_')}.pdf"
     return Response(
@@ -731,7 +816,7 @@ async def history(
         .where(and_(
             Assessment.user_email == current_user["email"],
             Assessment.tenant_id  == current_user["tenant_id"],
-            Assessment.status     != "draft",
+            Assessment.status.notin_(("draft", "running")),
             Assessment.deleted_at == None,
         ))
         .order_by(Assessment.created_at.desc())
@@ -869,17 +954,20 @@ async def update_draft_figures(
 @router.delete("/{assessment_id}")
 async def delete_assessment(
     assessment_id : int,
+    draft_only    : bool         = False,
     current_user  : dict         = Depends(get_current_user),
     db            : AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(
-        select(Assessment).where(and_(
-            Assessment.id         == assessment_id,
-            Assessment.user_email == current_user["email"],
-            Assessment.tenant_id  == current_user["tenant_id"],
-            Assessment.deleted_at == None,
-        ))
-    )
+    # draft_only: the app clearing its screen; a finished assessment with this id is kept (D059)
+    conditions = [
+        Assessment.id         == assessment_id,
+        Assessment.user_email == current_user["email"],
+        Assessment.tenant_id  == current_user["tenant_id"],
+        Assessment.deleted_at.is_(None),
+    ]
+    if draft_only:
+        conditions.append(Assessment.status == "draft")
+    result = await db.execute(select(Assessment).where(and_(*conditions)))
     assessment = result.scalar_one_or_none()
     if not assessment:
         raise HTTPException(status_code=404, detail="Assessment not found.")

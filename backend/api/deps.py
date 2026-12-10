@@ -19,13 +19,32 @@ SUPERADMIN_KEY = os.getenv("SUPERADMIN_KEY")
 bearer_scheme = HTTPBearer(auto_error=False)
 
 # ── Rate limiter (shared across all routes) ───────────────────
-from slowapi.util import get_remote_address
+# The client IP must come from a header the proxy writes, never one the browser can
+# set (D060). Render keeps a client-sent X-Forwarded-For and appends to it, so the
+# first entry is spoofable. Set on Render, after checking GET /admin/client-ip:
+#   CLIENT_IP_HEADER  a header the edge overwrites (e.g. CF-Connecting-IP), or
+#   TRUSTED_PROXY_HOPS  position from the right of X-Forwarded-For that holds the client.
+# Default 2: Render users report the proxy appends its own address last, so the client
+# is second from the right. If that is wrong, the result is no worse than before
+# (a spoofable entry). Check the real chain with GET /admin/client-ip before relying on it.
+CLIENT_IP_HEADER   = os.getenv("CLIENT_IP_HEADER", "").strip()
+TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "2"))
+
+
+def client_ip(request) -> str:
+    if CLIENT_IP_HEADER:
+        value = request.headers.get(CLIENT_IP_HEADER, "").strip()
+        if value:
+            return value
+    entries = [e.strip() for e in request.headers.get("X-Forwarded-For", "").split(",") if e.strip()]
+    if entries and TRUSTED_PROXY_HOPS > 0:
+        # The entry just left of the proxies' own; a short list means a direct call
+        return entries[-min(TRUSTED_PROXY_HOPS, len(entries))]
+    return get_remote_address(request)
+
 
 def _get_real_ip(request):
-    forwarded = request.headers.get("X-Forwarded-For")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return get_remote_address(request)
+    return client_ip(request)
 
 limiter = Limiter(key_func=_get_real_ip)
 

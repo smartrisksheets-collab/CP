@@ -4,9 +4,8 @@ from sqlalchemy import select, and_, func
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 
-from api.deps import get_db, require_admin, get_current_user
+from api.deps import get_db, require_admin, client_ip, CLIENT_IP_HEADER, TRUSTED_PROXY_HOPS
 from api.models import User, Assessment, CreditTransaction, EmailAllowlist
 from api.allowlist import normalize_email, is_personal, get_entry, is_revoked
 
@@ -34,6 +33,22 @@ class AllowlistAddBody(BaseModel):
 
 class AllowlistRevokeBody(BaseModel):
     email : str
+
+
+# ── GET /admin/client-ip ──────────────────────────────────────
+@router.get("/client-ip")
+async def client_ip_check(request: Request, current_user: dict = Depends(require_admin)):
+    """Shows how the proxy chain reaches the API, to set CLIENT_IP_HEADER or
+    TRUSTED_PROXY_HOPS (D060). Call it once with a made-up X-Forwarded-For."""
+    return {
+        "rateLimitKey"    : client_ip(request),
+        "xForwardedFor"   : request.headers.get("X-Forwarded-For"),
+        "cfConnectingIp"  : request.headers.get("CF-Connecting-IP"),
+        "trueClientIp"    : request.headers.get("True-Client-IP"),
+        "peer"            : request.client.host if request.client else None,
+        "clientIpHeader"  : CLIENT_IP_HEADER or None,
+        "trustedProxyHops": TRUSTED_PROXY_HOPS,
+    }
 
 
 # ── GET /admin/users ──────────────────────────────────────────

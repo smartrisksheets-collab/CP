@@ -1,6 +1,7 @@
 import anthropic
 import asyncio
 import json
+import logging
 import re
 import os
 
@@ -11,6 +12,8 @@ CLAUDE_EFFORT     = "medium" # thinking is always on; effort sets its depth (rai
 CLAUDE_MAX_TOKENS = 16000    # covers thinking plus the JSON reply
 CLAUDE_TIMEOUT    = 300      # seconds; thinking on long PDFs needs headroom
 MAX_RETRIES       = 3
+
+log = logging.getLogger(__name__)
 
 client = anthropic.AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
@@ -89,9 +92,12 @@ async def _call(content) -> str:
                     "The document could not be read. If it is password-protected or damaged, "
                     "save an unlocked copy and upload again."
                 )
-            raise RuntimeError(f"Claude API error ({e.status_code}): {e.message}")
+            # Provider detail goes to the log; the user gets the status only (D060)
+            log.error("Claude API error %s: %s", e.status_code, e.message)
+            raise RuntimeError(f"The AI service returned an error ({e.status_code}). Please try again.")
         except anthropic.APIError as e:
-            raise RuntimeError(f"Claude API error: {e}")
+            log.error("Claude API error: %s", e)
+            raise RuntimeError("The AI service could not be reached. Please try again.")
 
 
 def _is_document_error(message: str) -> bool:
