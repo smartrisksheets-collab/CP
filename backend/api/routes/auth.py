@@ -12,7 +12,7 @@ import hmac
 from fastapi import Request
 from api.models import Tenant, User, OTP
 from api.allowlist import is_revoked
-from api.deps import get_db, get_current_user, JWT_SECRET, JWT_ALGORITHM, limiter
+from api.deps import get_db, get_current_user, DISABLED_MSG, JWT_SECRET, JWT_ALGORITHM, limiter
 
 router = APIRouter()
 
@@ -144,6 +144,8 @@ async def request_otp(request: Request, body: OTPRequestBody, db: AsyncSession =
         )
     if await is_revoked(db, tenant.id, existing_user.email):
         raise HTTPException(status_code=403, detail=REVOKED_MSG)
+    if existing_user.disabled_at is not None:
+        raise HTTPException(status_code=403, detail=DISABLED_MSG)
 
     # 3b. Per-account limit, independent of IP (D060): at most OTP_MAX_PER_WINDOW codes in
     # OTP_WINDOW_MINUTES, so guessing stays bounded (5 tries per code) whatever the rate limiter sees
@@ -246,6 +248,9 @@ async def verify_otp(request: Request, body: OTPVerifyBody, db: AsyncSession = D
         ))
     )
     user = result.scalar_one_or_none()
+    # A code sent before an admin disabled the account must not log in (D061)
+    if user is not None and user.disabled_at is not None:
+        raise HTTPException(status_code=403, detail=DISABLED_MSG)
     if not user:
         user = User(email=body.email.lower(), tenant_id=tenant.id)
         db.add(user)

@@ -53,6 +53,7 @@
 - D058 2026-12-07 PDFs over 20MB are compressed in the browser before upload
 - D059 2026-12-10 Every AI run is paid once: no-draft runs charged, drafts claimed, term reads need credits, payments bound to the payer
 - D060 2026-12-10 Rate-limit IP from the proxy chain, per-email code and email limits, 125MB request cap, fastapi/starlette/multipart upgrade
+- D061 2026-12-10 Admins can disable any user; every credit adjustment logged with reason and actor; no self-grant except superadmin; seed.py local only (0008)
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -270,3 +271,12 @@ Audit 2026-12-10 (M2, M6, L2, L3). User asked to apply Phase B to dev.
 - fastapi 0.115.0 to 0.166.0, starlette 1.10.0 pinned, python-multipart 0.0.12 to 0.0.34 (published multipart DoS fixes); passlib removed (unused).
 - Logs carry no email addresses; Claude provider messages and PDF exceptions go to the log, the user gets a plain sentence.
 Edge cases: spoofed first X-Forwarded-For, short or missing chain, configured header missing, chunked upload with no Content-Length, many IPs against one email, legitimate user asking for a fourth code, re-register double click, existing 413 for a single 20MB slot, unknown Render chain (default chosen so a wrong guess cannot put every user in one bucket in the reported setup).
+
+## D061 Disable any user, audited credit adjustments, local-only seed
+Audit 2026-12-10 (M7, M8, M9). User asked for Phase C. Admins today: the user (admin) and info@smartrisksheets.com (superadmin), both on assess; production had an empty "localhost" tenant from seed.py, deleted by the user.
+- Migration 0008_user_disable_credit_audit: users.disabled_at, users.disabled_by, credit_transactions.reason, credit_transactions.actor, all nullable, no backfill (existing users stay active; old adjustments have no stored reason).
+- POST /admin/users/disable and /enable (tenant scoped): a disabled user gets 401 on every API call (signed out at once), 403 on request-otp and on verify-otp even with a code sent earlier. Not on self; only a superadmin can change a superadmin; a disabled user cannot be made admin. Data and credits are kept. Allowlist revoke (D031) stays for personal emails.
+- POST /admin/users/credits: reason required (max 500 chars), at most 1000 either way per change, atomic update that cannot go below 0, every change logged (removals included) as transaction_type "adjustment" with reason and actor. An admin cannot add credits to their own account; a superadmin can.
+- seed.py refuses any DATABASE_URL host other than localhost, 127.0.0.1, ::1, db or postgres unless SEED_ALLOW_REMOTE=1.
+- Rejected: server-side token deny list (a per-request user check already exists, so disabled_at takes effect on the next call).
+Edge cases: same email on two tenants, admin disabling self or a superadmin, double disable/enable (409), unknown email (404), code requested before disable, concurrent credit change, negative below zero, empty reason, existing users and ledger rows before 0008.

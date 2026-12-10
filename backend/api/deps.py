@@ -18,6 +18,8 @@ SUPERADMIN_KEY = os.getenv("SUPERADMIN_KEY")
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
+DISABLED_MSG = "Your access has been disabled. Contact your administrator."
+
 # ── Rate limiter (shared across all routes) ───────────────────
 # The client IP must come from a header the proxy writes, never one the browser can
 # set (D060). Render keeps a client-sent X-Forwarded-For and appends to it, so the
@@ -97,6 +99,9 @@ async def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found.")
     if not user.verified:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Email not verified. Check your inbox.")
+    # 401 so the frontend signs the user out at once (D061)
+    if user.disabled_at is not None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=DISABLED_MSG)
     # 401, not 403, so the frontend's existing 401 handler signs the user out
     if await is_revoked(db, tenant_id, email):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Your access has been revoked. Contact your administrator.")

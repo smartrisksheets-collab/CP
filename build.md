@@ -118,3 +118,9 @@
 - backend/requirements.txt: fastapi 0.166.0, starlette 1.10.0, python-multipart 0.0.34, passlib removed
 - Tests: new backend/tests/test_abuse_limits.py (8); pytest 230 passed on PostgreSQL 16 with a fresh venv; uvicorn starts, /health 200, oversized request 413; pip-audit now flags only python-jose, ecdsa, python-dotenv, weasyprint (Phase F)
 - Not tested in sandbox: Render's real X-Forwarded-For chain (check GET /admin/client-ip after deploy), Render body limits
+
+## 2026-12-10 Phase C: access control (D061)
+- Migration 0008_user_disable_credit_audit (backend/alembic/versions and backend/alembic/sql); backend/api/models.py; backend/api/deps.py disabled check; backend/api/routes/auth.py; backend/api/routes/admin.py disable/enable, audited adjustments; backend/seed.py local-only guard
+- frontend/src/api/client.js adminSetDisabled; frontend/src/pages/Admindashboard.jsx disabled badge, Disable/Enable buttons
+- Tests: new backend/tests/test_access_control.py (6); pytest 236 passed on PostgreSQL 16; alembic upgrade head, downgrade -1, upgrade head passed; schema matches models (0 diffs); npm run build passed, eslint clean on touched files
+- Not tested in sandbox: Supabase itself (Render pre-deploy runs alembic upgrade head)

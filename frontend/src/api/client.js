@@ -277,6 +277,9 @@ export const adminAdjustCredits = (email, amount, reason) =>
 export const adminSetRole = (email, role) =>
   api.post("/admin/users/role", { email, role });
 
+export const adminSetDisabled = (email, disabled) =>
+  api.post(disabled ? "/admin/users/disable" : "/admin/users/enable", { email });
+
 export const adminGetAllowlist = () =>
   api.get("/admin/allowlist");
 
