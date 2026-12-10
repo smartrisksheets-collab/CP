@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, update, func
-from jose import jwt
+import jwt
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -60,21 +60,6 @@ def _create_jwt(email: str, tenant_id: int, ttl_seconds: int) -> str:
     expire  = datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)
     payload = {"sub": email, "tenant_id": tenant_id, "exp": expire}
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
-
-
-def _is_allowed(tenant: Tenant, email: str) -> bool:
-    email = email.lower().strip()
-    allowed_emails  = [e.lower() for e in (tenant.allowed_emails  or [])]
-    allowed_domains = [d.lower() for d in (tenant.allowed_domains or [])]
-
-    if "*" in allowed_domains:
-        return True
-
-    if email in allowed_emails:
-        return True
-
-    domain = email.split("@")[-1] if "@" in email else ""
-    return domain in allowed_domains
 
 
 async def _send_otp_email(email: str, otp: str, tenant_name: str):

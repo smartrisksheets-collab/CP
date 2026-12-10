@@ -11,7 +11,7 @@ import Dashboard from "../components/Dashboard.jsx";
 import { LogOut, BookOpen, LayoutDashboard, X, Zap, Shield, MessageCircle, ChevronDown, User, Mail, Plus, AlertTriangle } from "lucide-react";
 import LegalModal from "../components/LegalModal.jsx";
 import { getQuotaStatus } from "../api/client.js";
-import Onboarding, { useOnboardingDone } from "../components/Onboarding.jsx";
+import Onboarding, { isOnboardingDone } from "../components/Onboarding.jsx";
 import { useNavigate } from "react-router-dom";
 
 const STEPS = ["Upload", "Review Data", "Scores", "Result"];
@@ -54,7 +54,7 @@ export default function AppPage() {
 
   function setStep(n) {
     setStepRaw(n);
-    try { sessionStorage.setItem("sr_step", JSON.stringify(n)); } catch {}
+    try { sessionStorage.setItem("sr_step", JSON.stringify(n)); } catch { /* storage blocked; in-memory state still works */ }
   }
 
   // Unsaved-changes guard
@@ -77,7 +77,7 @@ export default function AppPage() {
   const [showUserMenu,    setShowUserMenu]    = useState(false);
   const [showContact,     setShowContact]     = useState(false);
   const [quota, setQuota]             = useState(null);
-  const [showOnboarding, setShowOnboarding] = useState(() => !useOnboardingDone());
+  const [showOnboarding, setShowOnboarding] = useState(() => !isOnboardingDone());
   const [confirmNewTop,   setConfirmNewTop]   = useState(false);
   const [showAssessMenu,  setShowAssessMenu]  = useState(false);
 
@@ -95,25 +95,25 @@ export default function AppPage() {
   }, []);
 
   useEffect(() => {
-    try { sessionStorage.setItem("sr_figures",    JSON.stringify(figures));    } catch {}
+    try { sessionStorage.setItem("sr_figures",    JSON.stringify(figures));    } catch { /* storage blocked; in-memory state still works */ }
   }, [figures]);
   useEffect(() => {
-    try { sessionStorage.setItem("sr_clientInfo", JSON.stringify(clientInfo)); } catch {}
+    try { sessionStorage.setItem("sr_clientInfo", JSON.stringify(clientInfo)); } catch { /* storage blocked; in-memory state still works */ }
   }, [clientInfo]);
   useEffect(() => {
-    try { sessionStorage.setItem("sr_scoreResult",    JSON.stringify(scoreResult));    } catch {}
+    try { sessionStorage.setItem("sr_scoreResult",    JSON.stringify(scoreResult));    } catch { /* storage blocked; in-memory state still works */ }
   }, [scoreResult]);
   useEffect(() => {
-    try { sessionStorage.setItem("sr_assessmentId",   JSON.stringify(assessmentId));   } catch {}
+    try { sessionStorage.setItem("sr_assessmentId",   JSON.stringify(assessmentId));   } catch { /* storage blocked; in-memory state still works */ }
   }, [assessmentId]);
   useEffect(() => {
-    try { sessionStorage.setItem("sr_narrative",      JSON.stringify(narrative));      } catch {}
+    try { sessionStorage.setItem("sr_narrative",      JSON.stringify(narrative));      } catch { /* storage blocked; in-memory state still works */ }
   }, [narrative]);
   useEffect(() => {
-    try { sessionStorage.setItem("sr_extractedFigures", JSON.stringify(extractedFigures)); } catch {}
+    try { sessionStorage.setItem("sr_extractedFigures", JSON.stringify(extractedFigures)); } catch { /* storage blocked; in-memory state still works */ }
   }, [extractedFigures]);
   useEffect(() => {
-    try { sessionStorage.setItem("sr_scoredFiguresKey", JSON.stringify(scoredFiguresKey)); } catch {}
+    try { sessionStorage.setItem("sr_scoredFiguresKey", JSON.stringify(scoredFiguresKey)); } catch { /* storage blocked; in-memory state still works */ }
   }, [scoredFiguresKey]);
 
   function handleNewAssessment() {
@@ -134,7 +134,7 @@ export default function AppPage() {
        "sr_extractedFigures","sr_scoredFiguresKey","sr_draftId",
        "sr_extractionCount","sr_extractedFileKey",
       ].forEach(k => sessionStorage.removeItem(k));
-    } catch {}
+    } catch { /* storage blocked; in-memory state still works */ }
   }
 
   // keepDraft: "Change service" leaves the paid draft in place and offers it again (D059)
@@ -166,7 +166,7 @@ export default function AppPage() {
         "sr_scoredFiguresKey","sr_draftId","sr_uploadSubStep",
         "sr_extractionCount","sr_extractedFileKey",
       ].forEach(k => sessionStorage.removeItem(k));
-    } catch {}
+    } catch { /* storage blocked; in-memory state still works */ }
   }
 
   function handleDraftResume(draft) {
@@ -183,7 +183,7 @@ export default function AppPage() {
       sessionStorage.setItem("sr_draftId",    String(draft.id));
       sessionStorage.setItem("sr_uploadSubStep",    "1");
       sessionStorage.setItem("sr_extractionCount",  "1");
-    } catch {}
+    } catch { /* storage blocked; in-memory state still works */ }
     setDraftOffer(null);
     setStep(1);
   }
@@ -409,7 +409,7 @@ export default function AppPage() {
           if (updatedInfo) setClientInfo(updatedInfo);
           if (newDraftId) {
             setDraftId(newDraftId);
-            try { sessionStorage.setItem("sr_draftId", String(newDraftId)); } catch {}
+            try { sessionStorage.setItem("sr_draftId", String(newDraftId)); } catch { /* storage blocked; in-memory state still works */ }
           }
           getQuotaStatus().then((res) => setQuota(res.data)).catch(() => {});
         }}

@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 
-export const LEGAL = {
+const LEGAL = {
   "lm-privacy": {
     title: "Privacy Policy", date: "20 May 2026 · Version 1.1",
     body: [

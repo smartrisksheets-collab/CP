@@ -50,6 +50,7 @@ function applyTheme(tenant) {
   root.style.setProperty("--accent-rgb",   tenant.accentRgb    || "1,184,142");
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTenant() {
   const ctx = useContext(TenantContext);
   if (!ctx) throw new Error("useTenant must be used within TenantProvider");

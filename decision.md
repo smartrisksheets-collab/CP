@@ -50,12 +50,21 @@
 - D047 2026-11-12 Band labels and benchmarks made exact; no score changes
 - D048 2026-11-12 Model v2.1: Acid-Test full marks above 1.0x
 - D049 2026-11-12 Score table: Benchmark | Result | Band | Score, amber for partial scores, model version under the total
+- D050 2026-11-12 Issuer sector, FI ratios and peer medians, off by default per tenant (fi_mode)
+- D051 2026-11-12 Sector check and suggested sector
+- D052 2026-11-12 Beyond commercial paper: bonds, loans and general reviews on the same 56-point model
+- D053 2026-11-13 Service chooser page and a process per service
+- D054 2026-11-14 Loan service ready for every client on the account
+- D055 2026-11-15 The loan service is for companies only
+- D056 2026-11-15 Change service button: navy outline
+- D057 2026-11-15 The last credit finishes its assessment
 - D058 2026-12-07 PDFs over 20MB are compressed in the browser before upload
 - D059 2026-12-10 Every AI run is paid once: no-draft runs charged, drafts claimed, term reads need credits, payments bound to the payer
 - D060 2026-12-10 Rate-limit IP from the proxy chain, per-email code and email limits, 125MB request cap, fastapi/starlette/multipart upgrade
 - D061 2026-12-10 Admins can disable any user; every credit adjustment logged with reason and actor; no self-grant except superadmin; seed.py local only (0008)
 - D062 2026-12-10 User and AI text escaped in the PDF report and emails; download filename safe for any client name
 - D063 2026-12-10 Credits expire 12 months after the last top-up; ledger types fixed (0009 data migration); deleted assessments leave issuer history; admin counts match users
+- D064 2026-12-10 Hardening: PyJWT, JWT_SECRET required, dead superadmin key path and weasyprint removed, npm audit clean, Vercel security headers, lint at zero errors, CI workflow
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -300,3 +309,12 @@ Audit 2026-12-10 (engineering 1, 2, 4, 9, X5, X7, L7). User chose on 2026-12-10:
 - Issuer history (load_periods) skips periods last written by a deleted assessment. Their previous_figures are not restored (rare; noted).
 - Admin stats, user assessment count and /admin/assessments count only finished, not deleted assessments. Negative page, limit and offset no longer 500.
 Edge cases: two requests expiring at once, 0-credit users (no expiry set), user with no top-up since 0009, purchase after expiry, existing ledger rows, double-click on verify link, deleted vs never-linked periods, running and draft rows in counts.
+
+## D064 Hardening and hygiene
+Audit 2026-12-10 (L1 to L6, engineering 3, 10 to 13, S5, S34, S36 to S38).
+- python-jose replaced by PyJWT 2.15.1 (HS256 pinned, exp checked). Tokens issued before the change still decode, so nobody is signed out. Startup fails if JWT_SECRET is missing instead of signing with an empty key.
+- Removed unused code: SUPERADMIN_KEY header path (require_superadmin), get_tenant_by_hostname in deps.py, _is_allowed in auth.py, PAYSTACK_PUBLIC_KEY in payments.py and Pricing.jsx, components/steps/Extraction.jsx. weasyprint dropped from requirements (ReportLab builds the PDF); reportlab and python-dotenv pinned. pip-audit: no known vulnerabilities.
+- Frontend: npm audit fix (axios 1.22.0, react-router-dom 7.18.7), 0 vulnerabilities. eslint from 20 errors to 0 (3 intentional exhaustive-deps warnings). AuthContext decides loading in its initial state instead of a setState inside the effect.
+- frontend/vercel.json: CSP (frame-ancestors none, object-src none, base-uri and form-action self), X-Frame-Options DENY, nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, HSTS one year. No script-src yet, so the Paystack and pdf.js loading is not at risk; a full CSP is a later step.
+- .github/workflows/ci.yml on pushes and pull requests to dev and main: read-only permissions, actions pinned to commit SHAs, no secrets; backend job runs alembic up, down, up on PostgreSQL 16, imports main and runs pytest; frontend job runs npm ci, lint and build.
+Edge cases: existing sessions across the JWT library swap, short JWT_SECRET (PyJWT warns under 32 bytes), Render start without JWT_SECRET, browsers that block storage, frames embedding the app, Paystack popup and redirect under the new headers, CI with no secrets.

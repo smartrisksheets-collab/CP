@@ -42,7 +42,9 @@ const QUESTIONS = [
 
 const LS_KEY = "sr_onboarding_done";
 
-export function useOnboardingDone() {
+// Not a hook (it reads storage once), so it is named like a plain function
+// eslint-disable-next-line react-refresh/only-export-components
+export function isOnboardingDone() {
   return !!localStorage.getItem(LS_KEY);
 }
 
@@ -53,7 +55,7 @@ export default function Onboarding({ onDone }) {
 
   async function complete(finalAnswers) {
     localStorage.setItem(LS_KEY, "1");
-    try { await saveOnboarding(finalAnswers); } catch {}
+    try { await saveOnboarding(finalAnswers); } catch { /* answers are optional; never block the user */ }
     onDone();
   }
 

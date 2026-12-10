@@ -8,22 +8,22 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser]       = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+  // Decided once on mount: there is only something to load when a fresh session exists.
+  // A stale session from an earlier visit is cleared here; ProtectedRoute then sends the
+  // user to /login, which shows the reason.
+  const [loading, setLoading] = useState(() => {
     const token = localStorage.getItem("sr_token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-    // Stale session from an earlier visit: clear it here; ProtectedRoute
-    // then sends the user to /login, which shows the reason
+    if (!token) return false;
     const staleReason = isTokenExpired(token) ? "expired" : isIdleExpired() ? "idle" : null;
     if (staleReason) {
       endSession(staleReason, { redirect: false });
-      setLoading(false);
-      return;
+      return false;
     }
+    return true;
+  });
+
+  useEffect(() => {
+    if (!localStorage.getItem("sr_token")) return;   // nothing to load (see above)
     if (lastActive() === null) markActive(); // session from before this feature
 
     getMe()
@@ -75,6 +75,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used within AuthProvider");

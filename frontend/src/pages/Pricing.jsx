@@ -6,7 +6,6 @@ import { Loader, ArrowLeft, Check, Mail, MessageCircle, X } from "lucide-react";
 import { useIsMobile } from "../hooks/useBreakpoint.js";
 import { useProductCopy } from "../utils/instruments.js";
 
-const PAYSTACK_PK = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "";
 
 // ── Static pack definitions ────────────────────────────────────
 const PACK_STATIC = {

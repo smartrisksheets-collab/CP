@@ -22,7 +22,6 @@ log    = logging.getLogger(__name__)
 _REFERENCE = re.compile(r"^[A-Za-z0-9._=-]{1,100}$")
 
 PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY")
-PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY")
 
 # ── Credit packs — single source of truth ─────────────────────
 # Amount in kobo (naira × 100)
