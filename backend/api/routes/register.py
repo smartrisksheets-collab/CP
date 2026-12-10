@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from html import escape
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 import logging
 import secrets
 import resend
@@ -23,8 +23,8 @@ RESEND_AFTER_MINUTES = 5  # a new verification email for the same address at mos
 # ── Schemas ───────────────────────────────────────────────────
 class RegisterBody(BaseModel):
     email   : str
-    name    : str
-    company : Optional[str] = None
+    name    : str           = Field(min_length=1, max_length=120)
+    company : str | None    = Field(default=None, max_length=200)
     hostname: str
 
 
@@ -60,11 +60,11 @@ async def _send_verification_email(email: str, name: str, token: str, tenant_nam
         resend.Emails.send({
             "from"   : "SmartRisk Credit <noreply@smartrisksheets.com>",
             "to"     : [email],
-            "subject": f"Verify your {tenant_name} account",
+            "subject": f"Verify your {tenant_name} account",  # plain text, not HTML
             "html"   : f"""
                 <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px;">
-                    <h2 style="color:#1F2854;margin-bottom:4px;">{tenant_name}</h2>
-                    <p style="color:#5A5A5A;font-size:14px;margin-bottom:24px;">Hi {name}, welcome to SmartRisk Credit.</p>
+                    <h2 style="color:#1F2854;margin-bottom:4px;">{escape(tenant_name)}</h2>
+                    <p style="color:#5A5A5A;font-size:14px;margin-bottom:24px;">Hi {escape(name)}, welcome to SmartRisk Credit.</p>
                     <p style="color:#5A5A5A;font-size:14px;margin-bottom:24px;">
                         Click the button below to verify your email and activate your account.
                         You'll receive <strong>2 free assessment credits</strong> on activation.

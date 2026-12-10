@@ -124,3 +124,8 @@
 - frontend/src/api/client.js adminSetDisabled; frontend/src/pages/Admindashboard.jsx disabled badge, Disable/Enable buttons
 - Tests: new backend/tests/test_access_control.py (6); pytest 236 passed on PostgreSQL 16; alembic upgrade head, downgrade -1, upgrade head passed; schema matches models (0 diffs); npm run build passed, eslint clean on touched files
 - Not tested in sandbox: Supabase itself (Render pre-deploy runs alembic upgrade head)
+
+## 2026-12-10 Phase D: email and report output (D062)
+- backend/api/report.py (_SafeAssessment, one unused variable removed); backend/api/routes/assessment.py (_content_disposition); backend/api/routes/register.py and auth.py (escaped templates, name and company length limits)
+- Tests: new backend/tests/test_output_safety.py (24; 5 fail without the fix); pytest 259 passed on PostgreSQL 16
+- Not tested in sandbox: real Resend delivery

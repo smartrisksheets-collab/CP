@@ -4,6 +4,9 @@ import asyncio
 import json
 import logging
 import os
+import re
+import unicodedata
+from urllib.parse import quote
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, update
 from pydantic import BaseModel
@@ -762,12 +765,24 @@ async def generate_report(
         log.exception("PDF generation failed for assessment %s", assessment.id)
         raise HTTPException(status_code=500, detail="The PDF report could not be built. Please try again or contact support.")
 
-    filename = f"SmartRisk_{(assessment.client_name or 'Report').replace(' ', '_')}.pdf"
     return Response(
         content    = pdf_bytes,
         media_type = "application/pdf",
-        headers    = {"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers    = {"Content-Disposition": _content_disposition(assessment.client_name)},
     )
+
+
+def _content_disposition(client_name: str | None) -> str:
+    """
+    Download header that works for any client name (D062). Header values must be Latin-1, so
+    a name such as "Ọlá Foods" broke the download. An ASCII filename (accents dropped, unsafe
+    characters replaced) plus an RFC 5987 filename* that keeps the real name.
+    """
+    name  = " ".join(str(client_name or "Report").split())[:120] or "Report"
+    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    ascii_name = re.sub(r"[^A-Za-z0-9._-]+", "_", ascii_name).strip("_") or "Report"
+    utf8_name  = quote(f"SmartRisk_{name.replace(' ', '_')}.pdf", safe="")
+    return f'attachment; filename="SmartRisk_{ascii_name}.pdf"; filename*=UTF-8\'\'{utf8_name}'
 
 
 # ── GET /assessment/draft ─────────────────────────────────────

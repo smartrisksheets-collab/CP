@@ -18,6 +18,7 @@ router = APIRouter()
 
 import hashlib
 import logging
+from html import escape
 
 log = logging.getLogger(__name__)
 
@@ -84,7 +85,7 @@ async def _send_otp_email(email: str, otp: str, tenant_name: str):
             "subject": f"Your {tenant_name} verification code",
             "html"   : f"""
                 <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:32px;">
-                    <h2 style="color:#1F2854;margin-bottom:8px;">{tenant_name}</h2>
+                    <h2 style="color:#1F2854;margin-bottom:8px;">{escape(tenant_name)}</h2>
                     <p style="color:#5A5A5A;font-size:14px;margin-bottom:24px;">
                         Your verification code is:
                     </p>

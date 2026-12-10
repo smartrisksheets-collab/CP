@@ -54,6 +54,7 @@
 - D059 2026-12-10 Every AI run is paid once: no-draft runs charged, drafts claimed, term reads need credits, payments bound to the payer
 - D060 2026-12-10 Rate-limit IP from the proxy chain, per-email code and email limits, 125MB request cap, fastapi/starlette/multipart upgrade
 - D061 2026-12-10 Admins can disable any user; every credit adjustment logged with reason and actor; no self-grant except superadmin; seed.py local only (0008)
+- D062 2026-12-10 User and AI text escaped in the PDF report and emails; download filename safe for any client name
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -280,3 +281,11 @@ Audit 2026-12-10 (M7, M8, M9). User asked for Phase C. Admins today: the user (a
 - seed.py refuses any DATABASE_URL host other than localhost, 127.0.0.1, ::1, db or postgres unless SEED_ALLOW_REMOTE=1.
 - Rejected: server-side token deny list (a per-request user check already exists, so disabled_at takes effect on the next call).
 Edge cases: same email on two tenants, admin disabling self or a superadmin, double disable/enable (409), unknown email (404), code requested before disable, concurrent credit change, negative below zero, empty reason, existing users and ledger rows before 0008.
+
+## D062 Escape user and AI text in the report and emails
+Audit 2026-12-10 (M4, M5). User asked for Phase D.
+- backend/api/report.py: build_pdf wraps the assessment in _SafeAssessment, which XML-escapes every string in client_name, credit_rating, review_date, figures, narrative and history before layout. Layout code keeps its own <b>/<font> markup. Names like "A <b Co" or "Bad </para> Co" no longer break the PDF; <img> and <a> in data show as text instead of embedding server files or links. The saved assessment is not changed.
+- /assessment/report: Content-Disposition built by _content_disposition: ASCII filename (accents dropped, unsafe characters replaced) plus RFC 5987 filename* with the real name, so "Ọlá Foods Ltd" downloads; CR/LF cannot reach the header. PDF errors were made generic in D060.
+- Emails: register and OTP templates html-escape the name and tenant name; RegisterBody limits name to 120 and company to 200 characters.
+- Chosen over escaping at each Paragraph call: one place, and new report sections are covered automatically.
+Edge cases: &, <, >, unclosed tags, Yoruba and other non-Latin-1 names, empty or missing name, quotes and newlines in names, AI text with comparison signs, overrides from the preview screen, assessments saved before this change.
