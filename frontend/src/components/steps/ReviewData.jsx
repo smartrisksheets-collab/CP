@@ -6,22 +6,22 @@ import FiEditor from "../FiEditor.jsx";
 import { fiInputError } from "../../utils/fi.js";
 import { useTenant } from "../../context/TenantContext.jsx";
 
-const AI  = { background:"#EEF4FF", borderColor:"#9DBFEA" };
-const MAN = { background:"#ecfdf5", borderColor:"#01b88e" };
+const AI  = { background:"var(--info-bg)", borderColor:"var(--info-border)" };
+const MAN = { background:"var(--accent-tint)", borderColor:"var(--accent)" };
 
 function Field({ label, id, figures, onChange, manual, readonly, step, placeholder, required }) {
   const val = figures[id];
   const style = {
     width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid",
-    borderRadius:6, fontFamily:"Arial,sans-serif", color:"#1F2854",
+    borderRadius:6, fontFamily:"Arial,sans-serif", color:"var(--primary)",
     boxSizing:"border-box",
     ...(readonly ? { cursor:"not-allowed", ...AI } : manual ? MAN : AI),
   };
   return (
     <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
-      <label style={{ fontSize:12, color:"#5A5A5A" }}>
+      <label style={{ fontSize:12, color:"var(--text-secondary)" }}>
         {label}
-        {required && <span style={{ color:"#A32D2D", marginLeft:3 }}>*</span>}
+        {required && <span style={{ color:"var(--error)", marginLeft:3 }}>*</span>}
       </label>
       <input
         style={style}
@@ -104,30 +104,30 @@ export default function ReviewData({ figures, onChange, onBack, onNext, draftId 
   const breakdown = currentLiabilitiesBreakdown(figures);
 
   const css = {
-    card : { background:"#fff", border:"1px solid #E0E0E0", borderRadius:8, padding:20, marginBottom:16 },
-    title: { fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid #F0F0F0" },
+    card : { background:"var(--white)", border:"1px solid var(--line)", borderRadius:8, padding:20, marginBottom:16 },
+    title: { fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid var(--chip-bg)" },
     grid : { display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))", gap:12 },
   };
 
   return (
     <div>
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12, flexWrap:"wrap", gap:8 }}>
-        <div style={{ fontSize:13, color:"#5A5A5A" }}>Review all figures carefully before computing scores.</div>
+        <div style={{ fontSize:13, color:"var(--text-secondary)" }}>Review all figures carefully before computing scores.</div>
         <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-          <span style={{ fontSize:11, padding:"3px 10px", borderRadius:999, background:"#EEF4FF", color:"#1A5276", border:"1px solid #9DBFEA" }}>Blue = AI extracted</span>
-          <span style={{ fontSize:11, padding:"3px 10px", borderRadius:999, background:"#ecfdf5", color:"#065f46", border:"1px solid #6ee7b7" }}>Green = needs entry</span>
-          {autoSaved && <span style={{ fontSize:11, color:"#01b88e" }}>✓ Draft saved</span>}
+          <span style={{ fontSize:11, padding:"3px 10px", borderRadius:999, background:"var(--info-bg)", color:"var(--info)", border:"1px solid var(--info-border)" }}>Blue = AI extracted</span>
+          <span style={{ fontSize:11, padding:"3px 10px", borderRadius:999, background:"var(--accent-tint)", color:"var(--accent-dark)", border:"1px solid var(--accent-border)" }}>Green = needs entry</span>
+          {autoSaved && <span style={{ fontSize:11, color:"var(--accent)" }}>✓ Draft saved</span>}
         </div>
       </div>
 
       {error && (
-        <div style={{ padding:"10px 14px", borderRadius:6, fontSize:13, background:"#FCEBEB", color:"#791F1F", border:"1px solid #F09595", marginBottom:12 }}>
+        <div style={{ padding:"10px 14px", borderRadius:6, fontSize:13, background:"var(--error-bg)", color:"var(--error-text)", border:"1px solid var(--error-border)", marginBottom:12 }}>
           {error}
         </div>
       )}
 
       {figures.auditorName && (
-        <div style={{ padding:"8px 14px", borderRadius:6, fontSize:12, background:"#EEF4FF", color:"#1A5276", border:"1px solid #9DBFEA", marginBottom:12 }}>
+        <div style={{ padding:"8px 14px", borderRadius:6, fontSize:12, background:"var(--info-bg)", color:"var(--info)", border:"1px solid var(--info-border)", marginBottom:12 }}>
           Auditor: <strong>{figures.auditorName}</strong>
           {figures.auditOpinion && <> &nbsp;·&nbsp; Opinion: <strong>{figures.auditOpinion}</strong></>}
           {figures.reportingPeriod && <> &nbsp;·&nbsp; Period: <strong>{figures.reportingPeriod}</strong></>}
@@ -178,7 +178,7 @@ export default function ReviewData({ figures, onChange, onBack, onNext, draftId 
           <Field label="Short-term debt rate (%)" id="shortTermInterestRate" figures={figures} onChange={set} step="0.1" placeholder="e.g. 13.5 (%)" manual />
           <Field label="Long-term debt rate (%)" id="longTermInterestRate" figures={figures} onChange={set} step="0.1" placeholder="e.g. 17.5 (%)" manual />
         </div>
-        <div style={{ fontSize:11, color:"#888", marginTop:8 }}>Interest coverage uses the reported finance cost. Rates are only used when finance cost is empty; always enter them as a percentage, e.g. 13.5 for 13.5% or 0.8 for 0.8%.</div>
+        <div style={{ fontSize:11, color:"var(--muted)", marginTop:8 }}>Interest coverage uses the reported finance cost. Rates are only used when finance cost is empty; always enter them as a percentage, e.g. 13.5 for 13.5% or 0.8 for 0.8%.</div>
       </div>
 
       {fiOn && <FiEditor figures={figures} onChange={onChange} />}
@@ -186,8 +186,8 @@ export default function ReviewData({ figures, onChange, onBack, onNext, draftId 
       <HistoryEditor figures={figures} onChange={onChange} />
 
       <div style={{ display:"flex", gap:10, justifyContent:"flex-end", marginTop:20 }}>
-        <button onClick={onBack} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#1F2854", fontFamily:"Arial,sans-serif" }}>Back</button>
-        <button onClick={handleNext} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #1F2854", background:"#1F2854", color:"#fff", fontFamily:"Arial,sans-serif" }}>Compute Scores</button>
+        <button onClick={onBack} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--primary)", fontFamily:"Arial,sans-serif" }}>Back</button>
+        <button onClick={handleNext} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--primary)", background:"var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif" }}>Compute Scores</button>
       </div>
     </div>
   );

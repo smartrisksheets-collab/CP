@@ -55,7 +55,7 @@ function SplashScreen({ onContinue }) {
 
   return (
     <div style={{
-      position:"fixed", inset:0, background:"#1F2854",
+      position:"fixed", inset:0, background:"var(--primary)",
       zIndex:999999, display:"flex", alignItems:"center",
       justifyContent:"center", padding:"24px 20px",
       overflowY:"auto",
@@ -68,22 +68,22 @@ function SplashScreen({ onContinue }) {
         <div style={{ fontSize:22, fontWeight:"bold", color:"var(--accent)", marginBottom:2 }}>
           SmartRisk Credit
         </div>
-        <div style={{ fontSize:12, color:"#7a8db8", marginBottom:20 }}>
+        <div style={{ fontSize:12, color:"var(--primary-muted)", marginBottom:20 }}>
           {copy.subtitle}
         </div>
-        <div style={{ fontSize:13, color:"#c8d0e0", lineHeight:1.75, textAlign:"left", marginBottom:24 }}>
-          <strong style={{ color:"#fff" }}>Important Notice</strong><br /><br />
+        <div style={{ fontSize:13, color:"var(--primary-line)", lineHeight:1.75, textAlign:"left", marginBottom:24 }}>
+          <strong style={{ color:"var(--white)" }}>Important Notice</strong><br /><br />
           This tool generates quantitative credit risk scores based on financial data you provide.
           All outputs — including scores, ratio analyses, narratives, and reports — are{" "}
-          <strong style={{ color:"#fff" }}>for decision-support purposes only</strong>.<br /><br />
+          <strong style={{ color:"var(--white)" }}>for decision-support purposes only</strong>.<br /><br />
           They do not constitute a credit rating, financial advice, or an investment recommendation,
           and should not be relied upon as the sole basis for any investment, lending, or credit decision.<br /><br />
           SmartRisk Sheets Technologies Limited accepts no liability for any loss or damage arising
           from reliance on any output produced by this tool. Users are responsible for independently
           verifying all extracted figures against source financial statements.
         </div>
-        <hr style={{ border:"none", borderTop:"1px solid #2e3f6e", margin:"0 0 24px" }} />
-        <label style={{ display:"flex", alignItems:"flex-start", gap:10, fontSize:13, color:"#a0aec0", textAlign:"left", marginBottom:24, cursor:"pointer" }}>
+        <hr style={{ border:"none", borderTop:"1px solid var(--primary-soft)", margin:"0 0 24px" }} />
+        <label style={{ display:"flex", alignItems:"flex-start", gap:10, fontSize:13, color:"var(--slate-light)", textAlign:"left", marginBottom:24, cursor:"pointer" }}>
           <input
             type="checkbox"
             checked={agreed}
@@ -97,8 +97,8 @@ function SplashScreen({ onContinue }) {
           disabled={!agreed}
           style={{
             width:"100%", padding:"11px 0", fontSize:14, fontWeight:"bold",
-            background: agreed ? "var(--accent)" : "#2e3f6e",
-            color: agreed ? "#fff" : "#4a5a7a",
+            background: agreed ? "var(--accent)" : "var(--primary-soft)",
+            color: agreed ? "var(--white)" : "var(--navy-muted)",
             border:"none", borderRadius:8,
             cursor: agreed ? "pointer" : "not-allowed",
             transition:"background 0.2s, color 0.2s",

@@ -67,15 +67,15 @@ export default function Register() {
   }
 
   const inp = (err) => ({
-    width:"100%", padding:"11px 14px", fontSize:13, color:"#1a1a2e",
-    border:`1.5px solid ${err ? "#dc2626" : "#e5e0d5"}`,
-    borderRadius:8, background:"#fff", outline:"none", boxSizing:"border-box",
+    width:"100%", padding:"11px 14px", fontSize:13, color:"var(--ink)",
+    border:`1.5px solid ${err ? "var(--danger)" : "var(--warm-border)"}`,
+    borderRadius:8, background:"var(--white)", outline:"none", boxSizing:"border-box",
   });
 
   const btn = (dis) => ({
     width:"100%", padding:12, fontSize:14, fontWeight:600,
-    background: dis ? "#9ca3af" : "var(--primary)",
-    color:"#fff", border:"none", borderRadius:8,
+    background: dis ? "var(--slate-light)" : "var(--primary)",
+    color:"var(--white)", border:"none", borderRadius:8,
     cursor: dis ? "not-allowed" : "pointer",
     display:"flex", alignItems:"center", justifyContent:"center", gap:8,
   });
@@ -97,7 +97,7 @@ export default function Register() {
           <div style={{ fontSize:11, fontWeight:600, letterSpacing:"0.1em", textTransform:"uppercase", color:"var(--accent)", border:"1px solid rgba(var(--accent-rgb),0.3)", padding:"5px 12px", borderRadius:20, display:"inline-block", marginBottom:14 }}>
             {copy.heroLabel}
           </div>
-          <h1 style={{ fontSize:28, fontWeight:700, color:"#fff", lineHeight:1.2, marginBottom:14, fontFamily:"'Playfair Display', serif" }}>
+          <h1 style={{ fontSize:28, fontWeight:700, color:"var(--white)", lineHeight:1.2, marginBottom:14, fontFamily:"Arial, sans-serif" }}>
             Start assessing.<br />
             <span style={{ color:"var(--accent)" }}>In minutes.</span>
           </h1>
@@ -137,21 +137,21 @@ export default function Register() {
       </div>
 
       {/* RIGHT */}
-      <div style={{ flex: isMobile ? "none" : "1", display:"flex", alignItems: isMobile ? "flex-start" : "center", justifyContent:"center", padding: isMobile ? "28px 20px 48px" : "48px 56px", background:"#f9f6ef", overflowY:"auto" }}>
+      <div style={{ flex: isMobile ? "none" : "1", display:"flex", alignItems: isMobile ? "flex-start" : "center", justifyContent:"center", padding: isMobile ? "28px 20px 48px" : "48px 56px", background:"var(--warm-tint)", overflowY:"auto" }}>
         <div style={{ width:"100%", maxWidth:400 }}>
           <div style={{ fontSize:11, fontWeight:600, letterSpacing:"0.1em", textTransform:"uppercase", color:"var(--accent)", marginBottom:10 }}>
             {tenant?.loginEyebrow || "Analyst Portal"}
           </div>
 
           {done ? (
-            <div style={{ background:"#ecfdf5", border:"1px solid #6ee7b7", borderRadius:8, padding:"28px 24px", textAlign:"center" }}>
+            <div style={{ background:"var(--accent-tint)", border:"1px solid var(--accent-border)", borderRadius:8, padding:"28px 24px", textAlign:"center" }}>
               <div style={{ fontSize:40, marginBottom:12 }}>📬</div>
-              <h3 style={{ fontSize:16, fontWeight:"bold", color:"#065f46", marginBottom:8 }}>Check your inbox</h3>
-              <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.65 }}>
+              <h3 style={{ fontSize:16, fontWeight:"bold", color:"var(--accent-dark)", marginBottom:8 }}>Check your inbox</h3>
+              <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.65 }}>
                 We sent a verification link to <strong>{form.email}</strong>.<br />
                 Click the link to activate your account and receive 2 free credits.
               </p>
-              <p style={{ fontSize:12, color:"#888", marginTop:12 }}>
+              <p style={{ fontSize:12, color:"var(--muted)", marginTop:12 }}>
                 Didn't receive it? Check spam or{" "}
                 <span style={{ color:"var(--accent)", cursor:"pointer" }} onClick={() => setDone(false)}>
                   try again
@@ -160,39 +160,39 @@ export default function Register() {
             </div>
           ) : (
             <>
-              <h2 style={{ fontSize:26, fontWeight:700, color:"#1a1a2e", marginBottom:8, fontFamily:"'Playfair Display', serif" }}>
+              <h2 style={{ fontSize:26, fontWeight:700, color:"var(--ink)", marginBottom:8, fontFamily:"Arial, sans-serif" }}>
                 Create your account
               </h2>
-              <p style={{ fontSize:13, color:"#6b7280", marginBottom:28, lineHeight:1.6 }}>
+              <p style={{ fontSize:13, color:"var(--slate)", marginBottom:28, lineHeight:1.6 }}>
                 Get 2 free assessment credits on signup. No credit card required.
               </p>
 
               {globalErr && (
-                <div style={{ padding:"10px 14px", borderRadius:6, fontSize:13, background:"#FCEBEB", color:"#791F1F", border:"1px solid #F09595", marginBottom:16 }}>
+                <div style={{ padding:"10px 14px", borderRadius:6, fontSize:13, background:"var(--error-bg)", color:"var(--error-text)", border:"1px solid var(--error-border)", marginBottom:16 }}>
                   {globalErr}
                 </div>
               )}
 
               <div style={{ marginBottom:16 }}>
-                <label style={{ display:"block", fontSize:12, fontWeight:500, color:"#1a1a2e", marginBottom:6 }}>Full Name *</label>
+                <label style={{ display:"block", fontSize:12, fontWeight:500, color:"var(--ink)", marginBottom:6 }}>Full Name *</label>
                 <input style={inp(errors.name)} type="text" placeholder="e.g. Tunde Azikiwe"
                   value={form.name} onChange={e => set("name", e.target.value)}
                   onKeyDown={e => e.key === "Enter" && handleSubmit()} autoFocus />
-                {errors.name && <div style={{ fontSize:12, color:"#dc2626", marginTop:4 }}>{errors.name}</div>}
+                {errors.name && <div style={{ fontSize:12, color:"var(--danger)", marginTop:4 }}>{errors.name}</div>}
               </div>
 
               <div style={{ marginBottom:16 }}>
-                <label style={{ display:"block", fontSize:12, fontWeight:500, color:"#1a1a2e", marginBottom:6 }}>Work Email *</label>
+                <label style={{ display:"block", fontSize:12, fontWeight:500, color:"var(--ink)", marginBottom:6 }}>Work Email *</label>
                 <input style={inp(errors.email)} type="email" placeholder="you@company.com"
                   value={form.email} onChange={e => set("email", e.target.value)}
                   onKeyDown={e => e.key === "Enter" && handleSubmit()} />
-                {errors.email && <div style={{ fontSize:12, color:"#dc2626", marginTop:4 }}>{errors.email}</div>}
-                <div style={{ fontSize:11, color:"#6b7280", marginTop:4 }}>Disposable email addresses are not accepted.</div>
+                {errors.email && <div style={{ fontSize:12, color:"var(--danger)", marginTop:4 }}>{errors.email}</div>}
+                <div style={{ fontSize:11, color:"var(--slate)", marginTop:4 }}>Disposable email addresses are not accepted.</div>
               </div>
 
               <div style={{ marginBottom:20 }}>
-                <label style={{ display:"block", fontSize:12, fontWeight:500, color:"#1a1a2e", marginBottom:6 }}>
-                  Company <span style={{ color:"#9ca3af", fontWeight:400 }}>(optional)</span>
+                <label style={{ display:"block", fontSize:12, fontWeight:500, color:"var(--ink)", marginBottom:6 }}>
+                  Company <span style={{ color:"var(--slate-light)", fontWeight:400 }}>(optional)</span>
                 </label>
                 <input style={inp(false)} type="text" placeholder="e.g. Rockwell Finance"
                   value={form.company} onChange={e => set("company", e.target.value)}
@@ -206,12 +206,12 @@ export default function Register() {
                   : "Create Account →"}
               </button>
 
-              <div style={{ marginTop:20, fontSize:12, color:"#6b7280", textAlign:"center" }}>
+              <div style={{ marginTop:20, fontSize:12, color:"var(--slate)", textAlign:"center" }}>
                 Already have an account?{" "}
                 <Link to="/login" style={{ color:"var(--accent)", textDecoration:"none", fontWeight:500 }}>Sign in</Link>
               </div>
 
-              <div style={{ marginTop:12, fontSize:11, color:"#9ca3af", textAlign:"center", lineHeight:1.6 }}>
+              <div style={{ marginTop:12, fontSize:11, color:"var(--slate-light)", textAlign:"center", lineHeight:1.6 }}>
                 By creating an account you agree to our{" "}
                 <span onClick={() => setLegalModal("lm-terms")} style={{ color:"var(--accent)", cursor:"pointer" }}>Terms</span>
                 {" & "}

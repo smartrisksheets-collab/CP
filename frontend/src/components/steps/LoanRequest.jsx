@@ -7,11 +7,11 @@ import { useIsMobile } from "../../hooks/useBreakpoint.js";
 import { REPAYMENT_TYPES, LOAN_CURRENCIES } from "../../utils/instruments.js";
 
 const css = {
-  card : { background:"#fff", border:"1px solid #E0E0E0", borderRadius:8, padding:20, marginBottom:16 },
-  title: { fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid #F0F0F0" },
-  label: { fontSize:12, color:"#5A5A5A", display:"block", marginBottom:4 },
-  input: { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, background:"#fff", color:"#1F2854", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
-  err  : { fontSize:11, color:"#A32D2D", marginTop:3 },
+  card : { background:"var(--white)", border:"1px solid var(--line)", borderRadius:8, padding:20, marginBottom:16 },
+  title: { fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid var(--chip-bg)" },
+  label: { fontSize:12, color:"var(--text-secondary)", display:"block", marginBottom:4 },
+  input: { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, background:"var(--white)", color:"var(--primary)", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
+  err  : { fontSize:11, color:"var(--error)", marginTop:3 },
   btn  : { padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", justifyContent:"center", gap:6 },
 };
 
@@ -100,7 +100,7 @@ export default function LoanRequest({ clientInfo, onClientInfoChange, figures, o
       <div style={{ position:"relative" }}>
         <input id={`sr-loan-${k}`} style={{ ...css.input, paddingRight: suffix ? 64 : 10 }} value={f[k]}
           onChange={(e) => set(k, e.target.value)} {...props} />
-        {suffix && <span style={{ position:"absolute", right:10, top:9, fontSize:12, color:"#888" }}>{suffix}</span>}
+        {suffix && <span style={{ position:"absolute", right:10, top:9, fontSize:12, color:"var(--muted)" }}>{suffix}</span>}
       </div>
       {tried && errors[k] && <div style={css.err}>{errors[k]}</div>}
     </div>
@@ -108,8 +108,8 @@ export default function LoanRequest({ clientInfo, onClientInfoChange, figures, o
 
   return (
     <div>
-      <div style={{ fontSize:13, color:"#5A5A5A", marginBottom:12 }}>
-        <strong style={{ color:"#1F2854" }}>For companies with financial statements.</strong>{" "}
+      <div style={{ fontSize:13, color:"var(--text-secondary)", marginBottom:12 }}>
+        <strong style={{ color:"var(--primary)" }}>For companies with financial statements.</strong>{" "}
         The check reads the applicant's accounts, so it cannot assess an individual borrower.
       </div>
       <div style={css.card}>
@@ -136,7 +136,7 @@ export default function LoanRequest({ clientInfo, onClientInfoChange, figures, o
           </div>
           {fx && (
             <div>
-              <label style={css.label} htmlFor="sr-loan-fxRate">Exchange rate * <span style={{ color:"#888" }}>(₦ per {f.currency})</span></label>
+              <label style={css.label} htmlFor="sr-loan-fxRate">Exchange rate * <span style={{ color:"var(--muted)" }}>(₦ per {f.currency})</span></label>
               <input id="sr-loan-fxRate" inputMode="decimal" style={css.input} placeholder="1,550"
                 value={withCommas(f.fxRate)} onChange={(e) => set("fxRate", numberIn(e.target.value))} />
               {tried && errors.fxRate && <div style={css.err}>{errors.fxRate}</div>}
@@ -144,7 +144,7 @@ export default function LoanRequest({ clientInfo, onClientInfoChange, figures, o
           )}
         </div>
         {fx && nairaAmount && (
-          <div style={{ fontSize:12, color:"#1F2854", marginBottom:12 }}>
+          <div style={{ fontSize:12, color:"var(--primary)", marginBottom:12 }}>
             Naira equivalent: <strong>₦{withCommas(nairaAmount)}</strong>. The check is run in naira, as the statements are.
           </div>
         )}
@@ -160,7 +160,7 @@ export default function LoanRequest({ clientInfo, onClientInfoChange, figures, o
             <div>
               <label style={css.label} htmlFor="sr-loan-amount">Amount *</label>
               <div style={{ position:"relative" }}>
-                <span style={{ position:"absolute", left:10, top:8, fontSize:13, color:"#888" }}>₦</span>
+                <span style={{ position:"absolute", left:10, top:8, fontSize:13, color:"var(--muted)" }}>₦</span>
                 <input id="sr-loan-amount" inputMode="decimal" style={{ ...css.input, paddingLeft:24 }} placeholder="500,000,000"
                   value={withCommas(f.amount)} onChange={(e) => set("amount", numberIn(e.target.value))} />
               </div>
@@ -179,13 +179,13 @@ export default function LoanRequest({ clientInfo, onClientInfoChange, figures, o
           </div>
           {field("moratorium", "Moratorium (interest only)", { inputMode:"numeric", placeholder:"0" }, "months")}
         </div>
-        <div style={{ fontSize:11, color:"#888", marginTop:10 }}>
+        <div style={{ fontSize:11, color:"var(--muted)", marginTop:10 }}>
           The repayment check adds this facility's payments in its first 12 months to the debt the company already services.
         </div>
       </div>
 
       <div style={css.card}>
-        <div style={css.title}>Security &amp; Purpose <span style={{ fontWeight:"normal", fontSize:11, color:"#888", textTransform:"none" }}>(optional)</span></div>
+        <div style={css.title}>Security &amp; Purpose <span style={{ fontWeight:"normal", fontSize:11, color:"var(--muted)", textTransform:"none" }}>(optional)</span></div>
         <div style={g("repeat(2,minmax(0,1fr))")}>
           {field("collateral", "Collateral / security", { placeholder:"—" })}
           {field("guarantee", "Guarantee", { placeholder:"—" })}
@@ -196,7 +196,7 @@ export default function LoanRequest({ clientInfo, onClientInfoChange, figures, o
 
       <div style={{ display:"flex", justifyContent:"flex-end", marginTop:20 }}>
         <button onClick={handleContinue}
-          style={{ ...css.btn, border:"none", background:"var(--accent)", color:"#fff", fontWeight:600, width: isMobile ? "100%" : "auto" }}>
+          style={{ ...css.btn, border:"none", background:"var(--accent)", color:"var(--white)", fontWeight:600, width: isMobile ? "100%" : "auto" }}>
           Continue to Statements <ChevronRight size={14} />
         </button>
       </div>

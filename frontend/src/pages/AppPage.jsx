@@ -209,7 +209,7 @@ export default function AppPage() {
         )}
         <div>
           <div style={{ color:"var(--accent)", fontSize:16, fontWeight:"bold", letterSpacing:"0.03em" }}>SmartRisk Credit</div>
-          <div style={{ color:"#999", fontSize:12 }}>{copy.subtitle}</div>
+          <div style={{ color:"var(--grey)", fontSize:12 }}>{copy.subtitle}</div>
         </div>
       </div>
        <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -218,7 +218,7 @@ export default function AppPage() {
             fontSize:11, padding:"4px 10px", borderRadius:5,
             background: quota.allowed ? "rgba(1,184,142,0.15)" : "rgba(162,45,45,0.2)",
             border: `1px solid ${quota.allowed ? "rgba(1,184,142,0.4)" : "rgba(162,45,45,0.4)"}`,
-            color: quota.allowed ? "#01b88e" : "#F09595",
+            color: quota.allowed ? "var(--accent)" : "var(--error-border)",
             fontWeight:"bold", whiteSpace:"nowrap",
           }}>
             {quota.credits} credit{quota.credits !== 1 ? "s" : ""} remaining · {quota.plan}
@@ -230,23 +230,23 @@ export default function AppPage() {
         <span className="sr-hdr-btn" style={{ position:"relative" }}>
           <button
             onClick={() => setShowAssessMenu(v => !v)}
-            style={{ background:"none", border:"1px solid #3a4a7a", color:"#ccc", fontSize:11, padding:"5px 10px", borderRadius:5, cursor:"pointer", display:"flex", alignItems:"center", gap:5, fontFamily:"Arial,sans-serif" }}
+            style={{ background:"none", border:"1px solid var(--header-border)", color:"var(--header-text)", fontSize:11, padding:"5px 10px", borderRadius:5, cursor:"pointer", display:"flex", alignItems:"center", gap:5, fontFamily:"Arial,sans-serif" }}
           >
             <LayoutDashboard size={13}/> Assessment <ChevronDown size={11} style={{ opacity:0.6 }} />
           </button>
           {showAssessMenu && (
             <>
               <div onClick={() => setShowAssessMenu(false)} style={{ position:"fixed", inset:0, zIndex:199 }} />
-              <div style={{ position:"absolute", top:"calc(100% + 6px)", right:0, background:"#1a2347", border:"1px solid #2e3f6e", borderRadius:8, minWidth:170, zIndex:200, boxShadow:"0 8px 24px rgba(0,0,0,0.4)", overflow:"hidden" }}>
+              <div style={{ position:"absolute", top:"calc(100% + 6px)", right:0, background:"var(--primary-dark)", border:"1px solid var(--primary-soft)", borderRadius:8, minWidth:170, zIndex:200, boxShadow:"0 8px 24px rgba(0,0,0,0.4)", overflow:"hidden" }}>
                 <button onClick={() => { setShowAssessMenu(false); setShowDash(true); }}
-                  style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"10px 14px", background:"none", border:"none", color:"#ccc", fontSize:12, cursor:"pointer", fontFamily:"Arial,sans-serif" }}
+                  style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"10px 14px", background:"none", border:"none", color:"var(--header-text)", fontSize:12, cursor:"pointer", fontFamily:"Arial,sans-serif" }}
                   onMouseEnter={e => e.currentTarget.style.background="rgba(255,255,255,0.06)"}
                   onMouseLeave={e => e.currentTarget.style.background="none"}>
                   <LayoutDashboard size={13}/> Past Assessments
                 </button>
                 {(step > 0 || (copy.multi && service)) && (
                   <button onClick={() => { setShowAssessMenu(false); setConfirmNewTop("new"); }}
-                    style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"10px 14px", background:"none", border:"none", color:"#ccc", fontSize:12, cursor:"pointer", fontFamily:"Arial,sans-serif" }}
+                    style={{ display:"flex", alignItems:"center", gap:8, width:"100%", padding:"10px 14px", background:"none", border:"none", color:"var(--header-text)", fontSize:12, cursor:"pointer", fontFamily:"Arial,sans-serif" }}
                     onMouseEnter={e => e.currentTarget.style.background="rgba(255,255,255,0.06)"}
                     onMouseLeave={e => e.currentTarget.style.background="none"}>
                     <Plus size={13}/> New Assessment
@@ -260,9 +260,9 @@ export default function AppPage() {
           className="sr-hamburger"
           aria-label="Menu"
           style={{ display:"none", flexDirection:"column", justifyContent:"center", gap:5, cursor:"pointer", padding:4, background:"none", border:"none" }}>
-          <span style={{ display:"block", width:22, height:2, background:"#fff", borderRadius:2, transition:"all 0.25s", transform: mobileMenu ? "translateY(7px) rotate(45deg)" : "none" }} />
-          <span style={{ display:"block", width:22, height:2, background:"#fff", borderRadius:2, transition:"all 0.25s", opacity: mobileMenu ? 0 : 1 }} />
-          <span style={{ display:"block", width:22, height:2, background:"#fff", borderRadius:2, transition:"all 0.25s", transform: mobileMenu ? "translateY(-7px) rotate(-45deg)" : "none" }} />
+          <span style={{ display:"block", width:22, height:2, background:"var(--white)", borderRadius:2, transition:"all 0.25s", transform: mobileMenu ? "translateY(7px) rotate(45deg)" : "none" }} />
+          <span style={{ display:"block", width:22, height:2, background:"var(--white)", borderRadius:2, transition:"all 0.25s", opacity: mobileMenu ? 0 : 1 }} />
+          <span style={{ display:"block", width:22, height:2, background:"var(--white)", borderRadius:2, transition:"all 0.25s", transform: mobileMenu ? "translateY(-7px) rotate(-45deg)" : "none" }} />
         </button>
 
         {/* User dropdown */}
@@ -270,7 +270,7 @@ export default function AppPage() {
           <button
             onClick={() => setShowUserMenu(v => !v)}
             style={{
-              background:"none", border:"1px solid #3a4a7a", color:"#ccc",
+              background:"none", border:"1px solid var(--header-border)", color:"var(--header-text)",
               fontSize:11, padding:"5px 10px", borderRadius:5, cursor:"pointer",
               display:"flex", alignItems:"center", gap:5, fontFamily:"Arial,sans-serif",
             }}
@@ -287,21 +287,21 @@ export default function AppPage() {
                    style={{ position:"fixed", inset:0, zIndex:199 }} />
               <div style={{
                 position:"absolute", top:"calc(100% + 6px)", right:0,
-                background:"#1a2347", border:"1px solid #2e3f6e",
+                background:"var(--primary-dark)", border:"1px solid var(--primary-soft)",
                 borderRadius:8, minWidth:160, zIndex:200,
                 boxShadow:"0 8px 24px rgba(0,0,0,0.4)",
                 overflow:"hidden",
               }}>
-                <div style={{ padding:"10px 12px", borderBottom:"1px solid #2e3f6e" }}>
-                  <div style={{ fontSize:11, color:"#aaa" }}>{user?.email}</div>
+                <div style={{ padding:"10px 12px", borderBottom:"1px solid var(--primary-soft)" }}>
+                  <div style={{ fontSize:11, color:"var(--grey-mid)" }}>{user?.email}</div>
                 </div>
                 <DropItem icon={<BookOpen size={13}/>}      label="User Guide" onClick={() => { setShowUserMenu(false); setShowGuide(true); }} />
                 <DropItem icon={<MessageCircle size={13}/>} label="FAQ"        onClick={() => { setShowUserMenu(false); setShowFaq(true); }} />
-                <div style={{ borderTop:"1px solid #2e3f6e", margin:"4px 0" }} />
+                <div style={{ borderTop:"1px solid var(--primary-soft)", margin:"4px 0" }} />
                 {["admin","superadmin"].includes(user?.role) && (
                   <DropItem icon={<Shield size={13}/>}  label="Admin Panel" onClick={() => { setShowUserMenu(false); navigate("/admin"); }} />
                 )}
-                <div style={{ borderTop:"1px solid #2e3f6e", margin:"4px 0" }} />
+                <div style={{ borderTop:"1px solid var(--primary-soft)", margin:"4px 0" }} />
                 <DropItem icon={<LogOut size={13}/>}    label="Sign Out"    onClick={logout} danger />
               </div>
             </>
@@ -316,9 +316,9 @@ export default function AppPage() {
     <>
       <div onClick={() => setMobileMenu(false)}
         style={{ position:"fixed", inset:0, zIndex:98 }} />
-      <div style={{ position:"fixed", top:60, left:0, right:0, background:"var(--primary)", borderTop:"1px solid #2a3870", zIndex:99, boxShadow:"0 8px 24px rgba(0,0,0,0.3)" }}>
+      <div style={{ position:"fixed", top:60, left:0, right:0, background:"var(--primary)", borderTop:"1px solid var(--primary-hover)", zIndex:99, boxShadow:"0 8px 24px rgba(0,0,0,0.3)" }}>
       <div onClick={() => { setShowDash(true); setMobileMenu(false); }}
-        style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 24px", fontSize:14, color:"var(--accent)", borderBottom:"1px solid #2a3870", cursor:"pointer" }}>
+        style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 24px", fontSize:14, color:"var(--accent)", borderBottom:"1px solid var(--primary-hover)", cursor:"pointer" }}>
         <LayoutDashboard size={16} /> Past Assessments
       </div>
       {!showChooser && flowSteps.map((label, i) => {
@@ -328,16 +328,16 @@ export default function AppPage() {
           <div key={i} style={{
             display:"flex", alignItems:"center", gap:12,
             padding:"14px 24px", fontSize:14,
-            color: active ? "var(--accent)" : done ? "#1E7E34" : "#888",
+            color: active ? "var(--accent)" : done ? "var(--score-full)" : "var(--muted)",
             fontWeight: active ? "bold" : "normal",
-            borderBottom:"1px solid #2a3870",
+            borderBottom:"1px solid var(--primary-hover)",
           }}>
             <span style={{
               width:24, height:24, borderRadius:"50%", flexShrink:0,
               display:"flex", alignItems:"center", justifyContent:"center",
               fontSize:11, fontWeight:"bold",
-              background: active ? "var(--accent)" : done ? "#1E7E34" : "#2a3870",
-              color: active || done ? "#fff" : "#888",
+              background: active ? "var(--accent)" : done ? "var(--score-full)" : "var(--primary-hover)",
+              color: active || done ? "var(--white)" : "var(--muted)",
             }}>
               {done ? "✓" : i + 1}
             </span>
@@ -351,8 +351,8 @@ export default function AppPage() {
 
   const stepper = (
     <div style={{
-      display:"flex", background:"#fff",
-      borderBottom:"1px solid #E0E0E0",
+      display:"flex", background:"var(--white)",
+      borderBottom:"1px solid var(--line)",
     }}>
       {flowSteps.map((label, i) => {
         const active = i === flowAt;
@@ -360,17 +360,17 @@ export default function AppPage() {
         return (
           <div key={i} style={{
             flex:1, padding:"12px 16px", fontSize:13,
-            color: done ? "#1E7E34" : active ? "var(--primary)" : "#888",
+            color: done ? "var(--score-full)" : active ? "var(--primary)" : "var(--muted)",
             fontWeight: active ? "bold" : "normal",
-            background: active ? "#FAFAFA" : "transparent",
+            background: active ? "var(--surface-soft)" : "transparent",
             borderBottom: active ? "3px solid var(--accent)" : "3px solid transparent",
-            borderRight:"1px solid #E8E8E8",
+            borderRight:"1px solid var(--border)",
             display:"flex", alignItems:"center", gap:8,
           }}>
             <span style={{
               width:22, height:22, borderRadius:"50%", flexShrink:0,
-              background: done ? "#1E7E34" : active ? "var(--primary)" : "#E8E8E8",
-              color: done || active ? "#fff" : "#666",
+              background: done ? "var(--score-full)" : active ? "var(--primary)" : "var(--border)",
+              color: done || active ? "var(--white)" : "var(--text-secondary)",
               display:"flex", alignItems:"center", justifyContent:"center",
               fontSize: done ? 13 : 11, fontWeight:"bold",
             }}>
@@ -504,16 +504,16 @@ export default function AppPage() {
       {!showChooser && <div className="sr-stepper sr-stepper-scroll">{stepper}</div>}
       <div style={{ maxWidth:960, margin:"0 auto", width:"100%", padding:"16px 12px 0" }} className="sr-content-pad">
         {quota && quota.credits < 2 && (
-          <div style={{ marginBottom:12, padding:"10px 16px", borderRadius:8, background:"#FFF8E1", border:"1px solid #FFD54F", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap" }}>
+          <div style={{ marginBottom:12, padding:"10px 16px", borderRadius:8, background:"var(--amber-bg)", border:"1px solid var(--amber-bright)", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap" }}>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-              <Zap size={15} color="#d4820a" />
-              <span style={{ fontSize:13, color:"#7B4F00", fontWeight:600 }}>
+              <Zap size={15} color="var(--amber)" />
+              <span style={{ fontSize:13, color:"var(--amber-text)", fontWeight:600 }}>
                 {quota.credits === 0 ? "You have no credits remaining." : "You have 1 credit remaining."}
               </span>
-              <span style={{ fontSize:12, color:"#7B4F00" }}>Top up to continue running assessments.</span>
+              <span style={{ fontSize:12, color:"var(--amber-text)" }}>Top up to continue running assessments.</span>
             </div>
             <button onClick={() => navigate("/pricing")}
-              style={{ padding:"6px 16px", fontSize:12, borderRadius:6, cursor:"pointer", border:"none", background:"#d4820a", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600, whiteSpace:"nowrap" }}>
+              style={{ padding:"6px 16px", fontSize:12, borderRadius:6, cursor:"pointer", border:"none", background:"var(--amber)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600, whiteSpace:"nowrap" }}>
               Buy Credits
             </button>
           </div>
@@ -523,21 +523,21 @@ export default function AppPage() {
             onChange={() => (step > 0 || Object.keys(figures).length || clientInfo.clientName ? setConfirmNewTop("service") : setClientInfo({}))} />
         )}
         {draftOffer && !showChooser && (
-          <div style={{ marginBottom:16, padding:"14px 18px", borderRadius:8, background:"#FEF6E7", border:"1px solid #F0C060", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap" }}>
+          <div style={{ marginBottom:16, padding:"14px 18px", borderRadius:8, background:"var(--score-part-bg)", border:"1px solid var(--amber-border)", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap" }}>
             <div>
-              <div style={{ fontSize:13, fontWeight:"bold", color:"#7A4F00", marginBottom:2 }}>Unfinished assessment found</div>
-              <div style={{ fontSize:12, color:"#7A4F00" }}>
+              <div style={{ fontSize:13, fontWeight:"bold", color:"var(--amber-text)", marginBottom:2 }}>Unfinished assessment found</div>
+              <div style={{ fontSize:12, color:"var(--amber-text)" }}>
                 {copy.multi && <><ServiceChip code={draftOffer.figures?.instrument || "cp"} />{" "}</>}
                 {draftOffer.clientName || "Unnamed client"} — started {new Date(draftOffer.createdAt).toLocaleDateString("en-NG", { day:"2-digit", month:"short", year:"numeric" })}
               </div>
             </div>
             <div style={{ display:"flex", gap:8 }}>
               <button onClick={() => handleDraftDiscard(draftOffer)}
-                style={{ padding:"7px 16px", fontSize:12, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#7A4F00", fontFamily:"Arial,sans-serif" }}>
+                style={{ padding:"7px 16px", fontSize:12, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--amber-text)", fontFamily:"Arial,sans-serif" }}>
                 Discard
               </button>
               <button onClick={() => handleDraftResume(draftOffer)}
-                style={{ padding:"7px 16px", fontSize:12, borderRadius:6, cursor:"pointer", border:"none", background:"#7A4F00", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
+                style={{ padding:"7px 16px", fontSize:12, borderRadius:6, cursor:"pointer", border:"none", background:"var(--amber-text)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
                 Resume
               </button>
             </div>
@@ -548,7 +548,7 @@ export default function AppPage() {
 
       {/* Footer */}
       <div className="sr-footer" style={{
-        background:"var(--primary)", color:"#999", fontSize:11,
+        background:"var(--primary)", color:"var(--grey)", fontSize:11,
         padding:"10px 24px", position:"fixed", bottom:0, left:0, right:0,
         display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:6,
       }}>
@@ -558,14 +558,14 @@ export default function AppPage() {
         <div style={{ display:"flex", alignItems:"center", gap:16 }}>
           {[["Privacy","lm-privacy"],["Terms","lm-terms"],["Disclaimer","lm-disclaimer"],["Legal Notice","lm-legal"]].map(([label, id]) => (
             <button key={id} onClick={() => setLegalModal(id)}
-              style={{ background:"none", border:"none", color:"#999", fontSize:11, cursor:"pointer", padding:0, textDecoration:"none" }}
-              onMouseEnter={e => e.target.style.color="#ccc"} onMouseLeave={e => e.target.style.color="#999"}>
+              style={{ background:"none", border:"none", color:"var(--grey)", fontSize:11, cursor:"pointer", padding:0, textDecoration:"none" }}
+              onMouseEnter={e => e.target.style.color="var(--header-text)"} onMouseLeave={e => e.target.style.color="var(--grey)"}>
               {label}
             </button>
           ))}
           <button onClick={() => setShowContact(true)}
-            style={{ background:"none", border:"none", color:"#999", fontSize:11, cursor:"pointer", padding:0 }}
-            onMouseEnter={e => e.target.style.color="#ccc"} onMouseLeave={e => e.target.style.color="#999"}>
+            style={{ background:"none", border:"none", color:"var(--grey)", fontSize:11, cursor:"pointer", padding:0 }}
+            onMouseEnter={e => e.target.style.color="var(--header-text)"} onMouseLeave={e => e.target.style.color="var(--grey)"}>
             Contact
           </button>
         </div>
@@ -577,19 +577,19 @@ export default function AppPage() {
       {/* Quota modal */}
       {quotaMsg && (
         <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:9999, display:"flex", alignItems:"center", justifyContent:"center" }}>
-          <div style={{ background:"#fff", borderRadius:10, padding:"28px 28px 22px", maxWidth:420, width:"90%", boxShadow:"0 8px 32px rgba(0,0,0,0.2)" }}>
+          <div style={{ background:"var(--white)", borderRadius:10, padding:"28px 28px 22px", maxWidth:420, width:"90%", boxShadow:"0 8px 32px rgba(0,0,0,0.2)" }}>
             <div style={{ marginBottom:12 }}>
               <Zap size={28} color="var(--accent)" strokeWidth={1.75} />
             </div>
             <div style={{ fontSize:15, fontWeight:"bold", color:"var(--primary)", marginBottom:8 }}>No Credits Left</div>
-            <div style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.65, marginBottom:20 }}>{quotaMsg}</div>
+            <div style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.65, marginBottom:20 }}>{quotaMsg}</div>
             <div style={{ display:"flex", gap:10, justifyContent:"flex-end" }}>
               <button onClick={() => setQuotaMsg(null)}
-                style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"var(--primary)", fontFamily:"Arial,sans-serif" }}>
+                style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--primary)", fontFamily:"Arial,sans-serif" }}>
                 Close
               </button>
               <button onClick={() => { setQuotaMsg(null); navigate("/pricing"); }}
-                style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--accent)", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
+                style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--accent)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
                 Buy Credits
               </button>
             </div>
@@ -607,19 +607,19 @@ export default function AppPage() {
       {/* Header New Assessment confirm */}
       {confirmNewTop && (
         <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-          <div style={{ background:"#fff", borderRadius:10, padding:"28px 32px", maxWidth:420, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
+          <div style={{ background:"var(--white)", borderRadius:10, padding:"28px 32px", maxWidth:420, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
-              <AlertTriangle size={22} color="#d4820a" />
-              <div style={{ fontSize:15, fontWeight:"bold", color:"#1F2854" }}>{confirmNewTop === "service" ? "Change service?" : "Start New Assessment?"}</div>
+              <AlertTriangle size={22} color="var(--amber)" />
+              <div style={{ fontSize:15, fontWeight:"bold", color:"var(--primary)" }}>{confirmNewTop === "service" ? "Change service?" : "Start New Assessment?"}</div>
             </div>
-            <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.75, marginBottom:20 }}>
+            <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75, marginBottom:20 }}>
               {confirmNewTop === "service"
                 ? "This clears the screen so you can pick another service. Statements already read stay saved as an unfinished assessment you can resume. Make sure you have downloaded any report you need."
                 : "This will clear all current data. Make sure you have downloaded your report before proceeding."}
             </p>
             <div style={{ display:"flex", gap:10, justifyContent:"flex-end" }}>
-              <button onClick={() => setConfirmNewTop(false)} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#5A5A5A", fontFamily:"Arial,sans-serif" }}>Cancel</button>
-              <button onClick={() => { setConfirmNewTop(false); startNew(confirmNewTop === "service"); }} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"#1F2854", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>{confirmNewTop === "service" ? "Yes, change service" : "Yes, start new"}</button>
+              <button onClick={() => setConfirmNewTop(false)} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--text-secondary)", fontFamily:"Arial,sans-serif" }}>Cancel</button>
+              <button onClick={() => { setConfirmNewTop(false); startNew(confirmNewTop === "service"); }} style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600 }}>{confirmNewTop === "service" ? "Yes, change service" : "Yes, start new"}</button>
             </div>
           </div>
         </div>
@@ -629,31 +629,31 @@ export default function AppPage() {
       {showContact && (
         <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", zIndex:9999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}
              onClick={(e) => e.target === e.currentTarget && setShowContact(false)}>
-          <div style={{ background:"#fff", borderRadius:12, width:"100%", maxWidth:420, padding:"32px 28px", position:"relative", boxShadow:"0 24px 80px rgba(0,0,0,0.25)", textAlign:"center" }}>
-            <button onClick={() => setShowContact(false)} style={{ position:"absolute", top:14, right:18, background:"none", border:"none", cursor:"pointer", color:"#888" }}>
+          <div style={{ background:"var(--white)", borderRadius:12, width:"100%", maxWidth:420, padding:"32px 28px", position:"relative", boxShadow:"0 24px 80px rgba(0,0,0,0.25)", textAlign:"center" }}>
+            <button onClick={() => setShowContact(false)} style={{ position:"absolute", top:14, right:18, background:"none", border:"none", cursor:"pointer", color:"var(--muted)" }}>
               <X size={18} />
             </button>
             <div style={{ fontSize:17, fontWeight:"bold", color:"var(--primary)", marginBottom:6 }}>Get in touch</div>
-            <div style={{ fontSize:13, color:"#888", marginBottom:28 }}>Choose how you'd like to reach us.</div>
+            <div style={{ fontSize:13, color:"var(--muted)", marginBottom:28 }}>Choose how you'd like to reach us.</div>
             <div style={{ display:"flex", gap:16, justifyContent:"center", marginBottom:20 }}>
               <a href="mailto:info@smartrisksheets.com"
-                style={{ flex:1, maxWidth:160, display:"flex", flexDirection:"column", alignItems:"center", gap:10, padding:"20px 16px", border:"1px solid #E0E0E0", borderRadius:10, textDecoration:"none", background:"#fff", transition:"all 0.15s" }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor="#01b88e"; e.currentTarget.style.background="#f0faf7"; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor="#E0E0E0"; e.currentTarget.style.background="#fff"; }}>
-                <Mail size={28} color="#1F2854" strokeWidth={1.5} />
-                <div style={{ fontSize:13, fontWeight:"bold", color:"#1F2854" }}>Email us</div>
-                <div style={{ fontSize:11, color:"#888" }}>info@smartrisksheets.com</div>
+                style={{ flex:1, maxWidth:160, display:"flex", flexDirection:"column", alignItems:"center", gap:10, padding:"20px 16px", border:"1px solid var(--line)", borderRadius:10, textDecoration:"none", background:"var(--white)", transition:"all 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor="var(--accent)"; e.currentTarget.style.background="var(--accent-tint)"; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor="var(--line)"; e.currentTarget.style.background="var(--white)"; }}>
+                <Mail size={28} color="var(--primary)" strokeWidth={1.5} />
+                <div style={{ fontSize:13, fontWeight:"bold", color:"var(--primary)" }}>Email us</div>
+                <div style={{ fontSize:11, color:"var(--muted)" }}>info@smartrisksheets.com</div>
               </a>
               <a href="https://wa.me/2349052288923" target="_blank" rel="noreferrer"
-                style={{ flex:1, maxWidth:160, display:"flex", flexDirection:"column", alignItems:"center", gap:10, padding:"20px 16px", border:"1px solid #E0E0E0", borderRadius:10, textDecoration:"none", background:"#fff", transition:"all 0.15s" }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor="#25D366"; e.currentTarget.style.background="#f0fdf4"; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor="#E0E0E0"; e.currentTarget.style.background="#fff"; }}>
-                <MessageCircle size={28} color="#25D366" strokeWidth={1.5} />
-                <div style={{ fontSize:13, fontWeight:"bold", color:"#1F2854" }}>WhatsApp</div>
-                <div style={{ fontSize:11, color:"#888" }}>SmartRisk</div>
+                style={{ flex:1, maxWidth:160, display:"flex", flexDirection:"column", alignItems:"center", gap:10, padding:"20px 16px", border:"1px solid var(--line)", borderRadius:10, textDecoration:"none", background:"var(--white)", transition:"all 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor="var(--whatsapp)"; e.currentTarget.style.background="var(--accent-tint)"; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor="var(--line)"; e.currentTarget.style.background="var(--white)"; }}>
+                <MessageCircle size={28} color="var(--whatsapp)" strokeWidth={1.5} />
+                <div style={{ fontSize:13, fontWeight:"bold", color:"var(--primary)" }}>WhatsApp</div>
+                <div style={{ fontSize:11, color:"var(--muted)" }}>SmartRisk</div>
               </a>
             </div>
-            <div style={{ fontSize:11, color:"#aaa", lineHeight:1.7 }}>
+            <div style={{ fontSize:11, color:"var(--grey-mid)", lineHeight:1.7 }}>
               WhatsApp for quick help during assessments · Email for account and billing queries<br />
               We typically respond within a few hours on business days.
             </div>
@@ -676,7 +676,7 @@ function DropItem({ icon, label, onClick, danger }) {
     <button onClick={onClick} style={{
       display:"flex", alignItems:"center", gap:8, width:"100%",
       padding:"9px 14px", background:"none", border:"none",
-      color: danger ? "#f87171" : "#ccc", fontSize:12,
+      color: danger ? "var(--danger-light)" : "var(--header-text)", fontSize:12,
       cursor:"pointer", textAlign:"left", fontFamily:"Arial,sans-serif",
     }}
     onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.06)"}
@@ -690,7 +690,7 @@ function DropItem({ icon, label, onClick, danger }) {
 function HdrBtn({ icon, label, onClick }) {
   return (
     <button onClick={onClick} style={{
-      background:"none", border:"1px solid #3a4a7a", color:"#ccc",
+      background:"none", border:"1px solid var(--header-border)", color:"var(--header-text)",
       fontSize:11, padding:"5px 10px", borderRadius:5, cursor:"pointer",
       display:"flex", alignItems:"center", gap:5, fontFamily:"Arial,sans-serif",
     }}>
@@ -706,13 +706,13 @@ function Modal({ onClose, title, children, maxWidth = 760 }) {
       zIndex:9999, display:"flex", alignItems:"center", justifyContent:"center", padding:24,
     }}>
       <div style={{
-        background:"#fff", borderRadius:12, width:"100%", maxWidth,
+        background:"var(--white)", borderRadius:12, width:"100%", maxWidth,
         maxHeight:"85vh", overflow:"auto", padding:"32px 36px", position:"relative",
         boxShadow:"0 24px 80px rgba(0,0,0,0.25)",
       }}>
         <button onClick={onClose} style={{
           position:"absolute", top:14, right:18, background:"none",
-          border:"none", cursor:"pointer", color:"#888",
+          border:"none", cursor:"pointer", color:"var(--muted)",
         }}>
           <X size={20} />
         </button>
@@ -741,7 +741,7 @@ function FaqContent() {
           <li>Upcoming maturities and refinancing capacity</li>
           <li>Any changes to the external credit rating</li>
         </ul>
-        <p style={{ margin:0, color:"#888", fontSize:12 }}>The score is a quantitative decision-support tool only. It does not constitute a credit rating or financial advice.</p>
+        <p style={{ margin:0, color:"var(--muted)", fontSize:12 }}>The score is a quantitative decision-support tool only. It does not constitute a credit rating or financial advice.</p>
       </div>
     )],
     ["What is the difference between 'Meets Threshold' and an investment being approved?", (
@@ -774,16 +774,16 @@ function FaqContent() {
   return (
     <div>
       {faqs.map(([q, a], i) => (
-        <div key={i} style={{ borderBottom:"1px solid #F0F0F0", padding:"12px 0" }}>
+        <div key={i} style={{ borderBottom:"1px solid var(--chip-bg)", padding:"12px 0" }}>
           <div onClick={() => setOpen(open === i ? null : i)}
-               style={{ display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer", fontSize:14, fontWeight:500, color:"#1F2854" }}>
+               style={{ display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer", fontSize:14, fontWeight:500, color:"var(--primary)" }}>
             {q}
-            <span style={{ fontSize:16, color:"#888", marginLeft:12, flexShrink:0, transform: open === i ? "rotate(180deg)" : "none", transition:"transform 0.2s" }}>⌄</span>
+            <span style={{ fontSize:16, color:"var(--muted)", marginLeft:12, flexShrink:0, transform: open === i ? "rotate(180deg)" : "none", transition:"transform 0.2s" }}>⌄</span>
           </div>
           {open === i && (
             typeof a === "string"
-              ? <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.7, marginTop:8 }}>{a}</p>
-              : <div style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.7, marginTop:8 }}>{a}</div>
+              ? <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.7, marginTop:8 }}>{a}</p>
+              : <div style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.7, marginTop:8 }}>{a}</div>
           )}
         </div>
       ))}
@@ -816,20 +816,20 @@ function UserGuidePage({ onBack }) {
     ["Export Report",   "Starter and above can preview and edit the generated narrative before exporting. Free users can export directly. The report is a PDF containing the CP terms, risk narrative, financial figures, and quantitative score table."],
   ];
 
-  const card = { background:"#fff", border:"1px solid #E8E8E8", borderRadius:10, padding:"24px 28px", marginBottom:20 };
+  const card = { background:"var(--white)", border:"1px solid var(--border)", borderRadius:10, padding:"24px 28px", marginBottom:20 };
   const sectionTitle = { fontSize:15, fontWeight:"bold", color:"var(--primary)", marginBottom:4, paddingBottom:8, borderBottom:"2px solid var(--accent)" };
 
   return (
-    <div style={{ minHeight:"100vh", background:"#F5F6F8", paddingBottom:60 }}>
+    <div style={{ minHeight:"100vh", background:"var(--surface-cool)", paddingBottom:60 }}>
       {/* Header */}
       <div style={{ background:"var(--primary)", padding:"18px 32px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
         <div>
           <div style={{ color:"var(--accent)", fontSize:17, fontWeight:"bold" }}>User Guide</div>
-          <div style={{ color:"#999", fontSize:12, marginTop:2 }}>How SmartRisk Credit works and how scores are calculated</div>
+          <div style={{ color:"var(--grey)", fontSize:12, marginTop:2 }}>How SmartRisk Credit works and how scores are calculated</div>
         </div>
         <button onClick={onBack} style={{
           display:"flex", alignItems:"center", gap:6, background:"var(--primary)",
-          border:"1px solid #3a4a7a", color:"#ccc", padding:"8px 14px",
+          border:"1px solid var(--header-border)", color:"var(--header-text)", padding:"8px 14px",
           borderRadius:6, cursor:"pointer", fontSize:12, fontFamily:"Arial,sans-serif",
         }}>
           ← Back to App
@@ -841,11 +841,11 @@ function UserGuidePage({ onBack }) {
         {/* Overview */}
         <div style={card}>
           <div style={sectionTitle}>Overview</div>
-          <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.8, marginTop:12, marginBottom:8 }}>
+          <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8, marginTop:12, marginBottom:8 }}>
             SmartRisk Credit is an AI-assisted quantitative credit risk scoring tool for Nigerian capital markets professionals.
             It is designed to help analysts assess whether a corporate issuer meets the minimum credit quality threshold for investing in Commercial Papers (CPs) or Promissory Notes.
           </p>
-          <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.8 }}>
+          <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8 }}>
             The tool processes audited financial statements, extracts key financial figures using artificial intelligence (AI), computes 12 standardised financial ratios,
             and produces a total score out of <strong>56 points</strong>. A score of <strong>34 or above (60%)</strong> indicates the issuer meets the threshold for investment consideration.
           </p>
@@ -859,10 +859,10 @@ function UserGuidePage({ onBack }) {
               <div key={i} style={{ display:"flex", gap:14, marginBottom:14 }}>
                 <div style={{
                   width:26, height:26, borderRadius:"50%", background:"var(--primary)",
-                  color:"#fff", display:"flex", alignItems:"center", justifyContent:"center",
+                  color:"var(--white)", display:"flex", alignItems:"center", justifyContent:"center",
                   fontSize:11, fontWeight:"bold", flexShrink:0, marginTop:1,
                 }}>{i + 1}</div>
-                <div style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.75 }}>
+                <div style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75 }}>
                   <strong style={{ color:"var(--primary)" }}>{title}</strong> — {body}
                 </div>
               </div>
@@ -873,7 +873,7 @@ function UserGuidePage({ onBack }) {
         {/* Scoring table */}
         <div style={card}>
           <div style={sectionTitle}>Scoring Model — 12 Ratios, 56 Points</div>
-          <p style={{ fontSize:13, color:"#5A5A5A", marginTop:10, marginBottom:14 }}>
+          <p style={{ fontSize:13, color:"var(--text-secondary)", marginTop:10, marginBottom:14 }}>
             Each ratio is scored against defined bands. The total score determines eligibility. The cut-off is 34 points (60% of 56).
           </p>
           <div style={{ overflowX:"auto" }}>
@@ -881,21 +881,21 @@ function UserGuidePage({ onBack }) {
               <thead>
                 <tr style={{ background:"var(--primary)" }}>
                   {["Ratio","What it measures","Max Score","Best Practice"].map(h => (
-                    <th key={h} style={{ color:"#fff", padding:"9px 12px", textAlign:"left", fontSize:11, whiteSpace:"nowrap" }}>{h}</th>
+                    <th key={h} style={{ color:"var(--white)", padding:"9px 12px", textAlign:"left", fontSize:11, whiteSpace:"nowrap" }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {RATIOS.map(([name, max, desc, best], i) => (
-                  <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#F9F9F7" }}>
-                    <td style={{ padding:"9px 12px", borderBottom:"1px solid #F0F0F0", fontWeight:600, color:"#1F2854", whiteSpace:"nowrap", verticalAlign:"top" }}>{name}</td>
-                    <td style={{ padding:"9px 12px", borderBottom:"1px solid #F0F0F0", color:"#5A5A5A", lineHeight:1.65, verticalAlign:"top" }}>{desc}</td>
-                    <td style={{ padding:"9px 12px", borderBottom:"1px solid #F0F0F0", textAlign:"center", fontWeight:"bold", color:"var(--primary)", verticalAlign:"top" }}>{max || "Info only"}</td>
-                    <td style={{ padding:"9px 12px", borderBottom:"1px solid #F0F0F0", textAlign:"center", color:"#5A5A5A", verticalAlign:"top", whiteSpace:"nowrap" }}>{best}</td>
+                  <tr key={i} style={{ background: i % 2 === 0 ? "var(--white)" : "var(--surface-soft)" }}>
+                    <td style={{ padding:"9px 12px", borderBottom:"1px solid var(--chip-bg)", fontWeight:600, color:"var(--primary)", whiteSpace:"nowrap", verticalAlign:"top" }}>{name}</td>
+                    <td style={{ padding:"9px 12px", borderBottom:"1px solid var(--chip-bg)", color:"var(--text-secondary)", lineHeight:1.65, verticalAlign:"top" }}>{desc}</td>
+                    <td style={{ padding:"9px 12px", borderBottom:"1px solid var(--chip-bg)", textAlign:"center", fontWeight:"bold", color:"var(--primary)", verticalAlign:"top" }}>{max || "Info only"}</td>
+                    <td style={{ padding:"9px 12px", borderBottom:"1px solid var(--chip-bg)", textAlign:"center", color:"var(--text-secondary)", verticalAlign:"top", whiteSpace:"nowrap" }}>{best}</td>
                   </tr>
                 ))}
                 <tr style={{ background:"var(--primary)" }}>
-                  <td style={{ padding:"9px 12px", color:"#fff", fontWeight:"bold" }}>Total</td>
+                  <td style={{ padding:"9px 12px", color:"var(--white)", fontWeight:"bold" }}>Total</td>
                   <td style={{ padding:"9px 12px" }} />
                   <td style={{ padding:"9px 12px", color:"var(--accent)", fontWeight:"bold", textAlign:"center" }}>56</td>
                   <td style={{ padding:"9px 12px", color:"rgba(255,255,255,0.6)", fontSize:11 }}>Cut-off: 34 pts (60%)</td>
@@ -908,37 +908,37 @@ function UserGuidePage({ onBack }) {
         {/* Meets Threshold vs Below Threshold */}
         <div style={card}>
           <div style={sectionTitle}>Understanding Meets Threshold vs Below Threshold</div>
-          <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.8, marginTop:12, marginBottom:4 }}>
+          <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.8, marginTop:12, marginBottom:4 }}>
             The tool produces one of two results after computing the 12-ratio score.
             Understanding what each result means — and what it does <em>not</em> mean — is essential for using the output correctly.
           </p>
           {/* Meets Threshold */}
-          <div style={{ background:"#EAF3DE", border:"1px solid #97C459", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
-            <div style={{ fontSize:14, fontWeight:"bold", color:"#27500A", marginBottom:6 }}>✓ &nbsp;Meets Threshold</div>
-            <p style={{ margin:0, color:"#2C2C2C", fontSize:13, lineHeight:1.75 }}>
+          <div style={{ background:"var(--success-bg)", border:"1px solid var(--success-border)", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
+            <div style={{ fontSize:14, fontWeight:"bold", color:"var(--success)", marginBottom:6 }}>✓ &nbsp;Meets Threshold</div>
+            <p style={{ margin:0, color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
               The issuer's financial profile meets the minimum credit quality threshold of the 12-ratio scoring model, achieving <strong>34 or more out of 56 points (60%)</strong>.
               This indicates adequate financial strength, manageable leverage, and sufficient liquidity to warrant investment consideration in the Commercial Paper or Promissory Note.
             </p>
-            <p style={{ margin:"8px 0 0", color:"#2C2C2C", fontSize:13, lineHeight:1.75 }}>
+            <p style={{ margin:"8px 0 0", color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
               A Meets Threshold result should proceed to qualitative review and investment committee consideration. It is not an automatic approval — qualitative factors, sector risks, and the external credit rating context must also be reviewed.
             </p>
           </div>
           {/* Below Threshold */}
-          <div style={{ background:"#FCEBEB", border:"1px solid #F09595", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
-            <div style={{ fontSize:14, fontWeight:"bold", color:"#791F1F", marginBottom:6 }}>✗ &nbsp;Below Threshold</div>
-            <p style={{ margin:0, color:"#2C2C2C", fontSize:13, lineHeight:1.75 }}>
+          <div style={{ background:"var(--error-bg)", border:"1px solid var(--error-border)", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
+            <div style={{ fontSize:14, fontWeight:"bold", color:"var(--error-text)", marginBottom:6 }}>✗ &nbsp;Below Threshold</div>
+            <p style={{ margin:0, color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
               The issuer scores below <strong>34 points</strong> across one or more critical dimensions — liquidity, profitability, leverage, or debt serviceability.
               This means the <strong>risk-adjusted case for new investment does not meet the model's minimum standard</strong> at the time of assessment.
             </p>
-            <p style={{ margin:"8px 0 0", color:"#2C2C2C", fontSize:13, lineHeight:1.75 }}>
+            <p style={{ margin:"8px 0 0", color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
               A Below Threshold result does <strong>not</strong> mean the issuer is at imminent risk of default. An issuer can have paper in the market and continue servicing it while not meeting this model's entry criteria for new investment.
               The result is a <strong>forward-looking investment quality signal</strong>, not a credit rating and not a default forecast.
             </p>
           </div>
           {/* Important Distinction */}
-          <div style={{ background:"#FFF8E1", border:"1px solid #FFD54F", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
-            <div style={{ fontSize:13, fontWeight:"bold", color:"#7B4F00", marginBottom:6 }}>⚠ &nbsp;Important Distinction</div>
-            <p style={{ margin:0, color:"#2C2C2C", fontSize:13, lineHeight:1.75 }}>
+          <div style={{ background:"var(--amber-bg)", border:"1px solid var(--amber-bright)", borderRadius:8, padding:"14px 18px", margin:"14px 0" }}>
+            <div style={{ fontSize:13, fontWeight:"bold", color:"var(--amber-text)", marginBottom:6 }}>⚠ &nbsp;Important Distinction</div>
+            <p style={{ margin:0, color:"var(--text-dark)", fontSize:13, lineHeight:1.75 }}>
               If you or your fund hold <strong>existing paper</strong> from an issuer that scores Below Threshold, treat the result as a prompt for closer monitoring — not as a signal to panic or assume loss.
               Review the issuer's liquidity headroom, leverage trajectory, and upcoming debt maturities more carefully.
             </p>
@@ -949,37 +949,37 @@ function UserGuidePage({ onBack }) {
               <thead>
                 <tr style={{ background:"var(--primary)" }}>
                   {["Result","Score","What it means","Recommended Action"].map(h => (
-                    <th key={h} style={{ color:"#fff", padding:"7px 10px", textAlign:"left", fontSize:11 }}>{h}</th>
+                    <th key={h} style={{ color:"var(--white)", padding:"7px 10px", textAlign:"left", fontSize:11 }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td style={{ padding:"8px 10px", borderBottom:"1px solid #F0F0F0", verticalAlign:"top" }}>
+                  <td style={{ padding:"8px 10px", borderBottom:"1px solid var(--chip-bg)", verticalAlign:"top" }}>
                     <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}>
-                      <span style={{ width:10, height:10, borderRadius:"50%", background:"#1E7E34", display:"inline-block" }}></span>
+                      <span style={{ width:10, height:10, borderRadius:"50%", background:"var(--score-full)", display:"inline-block" }}></span>
                       <strong>Meets Threshold</strong>
                     </span>
                   </td>
-                  <td style={{ padding:"8px 10px", borderBottom:"1px solid #F0F0F0", whiteSpace:"nowrap" }}>≥ 34 / 56</td>
-                  <td style={{ padding:"8px 10px", borderBottom:"1px solid #F0F0F0", color:"#5A5A5A" }}>Financial profile meets the 12-ratio model threshold (60%)</td>
-                  <td style={{ padding:"8px 10px", borderBottom:"1px solid #F0F0F0", color:"#5A5A5A" }}>Proceed to qualitative review and investment committee</td>
+                  <td style={{ padding:"8px 10px", borderBottom:"1px solid var(--chip-bg)", whiteSpace:"nowrap" }}>≥ 34 / 56</td>
+                  <td style={{ padding:"8px 10px", borderBottom:"1px solid var(--chip-bg)", color:"var(--text-secondary)" }}>Financial profile meets the 12-ratio model threshold (60%)</td>
+                  <td style={{ padding:"8px 10px", borderBottom:"1px solid var(--chip-bg)", color:"var(--text-secondary)" }}>Proceed to qualitative review and investment committee</td>
                 </tr>
-                <tr style={{ background:"#F9F9F7" }}>
+                <tr style={{ background:"var(--surface-soft)" }}>
                   <td style={{ padding:"8px 10px", verticalAlign:"top" }}>
                     <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}>
-                      <span style={{ width:10, height:10, borderRadius:"50%", background:"#E24B4A", display:"inline-block" }}></span>
+                      <span style={{ width:10, height:10, borderRadius:"50%", background:"var(--danger)", display:"inline-block" }}></span>
                       <strong>Below Threshold</strong>
                     </span>
                   </td>
                   <td style={{ padding:"8px 10px", whiteSpace:"nowrap" }}>&lt; 34 / 56</td>
-                  <td style={{ padding:"8px 10px", color:"#5A5A5A" }}>Financial profile does not meet the model threshold</td>
-                  <td style={{ padding:"8px 10px", color:"#5A5A5A" }}>Decline new investment; monitor existing exposure if held</td>
+                  <td style={{ padding:"8px 10px", color:"var(--text-secondary)" }}>Financial profile does not meet the model threshold</td>
+                  <td style={{ padding:"8px 10px", color:"var(--text-secondary)" }}>Decline new investment; monitor existing exposure if held</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p style={{ marginTop:16, fontSize:11, color:"#888", lineHeight:1.6 }}>
+          <p style={{ marginTop:16, fontSize:11, color:"var(--muted)", lineHeight:1.6 }}>
             Scores are computed using a standardised 12-ratio credit quality model (maximum 56 points) benchmarked against institutional investment frameworks used by Nigerian rating agencies and capital markets professionals.
             This model does not constitute a credit rating, financial advice, or a prediction of default. Always supplement quantitative scores with qualitative analysis and external credit rating context.
           </p>
@@ -988,17 +988,17 @@ function UserGuidePage({ onBack }) {
         {/* Colour guide */}
         <div style={card}>
           <div style={sectionTitle}>Score Colour Guide</div>
-          <p style={{ fontSize:13, color:"#5A5A5A", marginTop:10, marginBottom:14 }}>
+          <p style={{ fontSize:13, color:"var(--text-secondary)", marginTop:10, marginBottom:14 }}>
             On the Score Review and Result screens, each ratio score is colour-coded:
           </p>
           {[
-            ["#27ae60","#EAF7EF","Green",  "Score equals the maximum for that ratio — best possible band achieved."],
-            ["#d4820a","#FEF6E7","Amber",  "Score is positive but below maximum — within acceptable range."],
-            ["#c0392b","#FDECEA","Red",    "Score is zero or negative — a penalty band. This drags the total score down significantly."],
+            ["var(--success-bright)","var(--accent-tint)","Green",  "Score equals the maximum for that ratio — best possible band achieved."],
+            ["var(--amber)","var(--score-part-bg)","Amber",  "Score is positive but below maximum — within acceptable range."],
+            ["var(--error)","var(--error-bg)","Red",    "Score is zero or negative — a penalty band. This drags the total score down significantly."],
           ].map(([color, bg, label, desc]) => (
             <div key={label} style={{ display:"flex", alignItems:"flex-start", gap:12, marginBottom:10 }}>
               <span style={{ background:bg, color, border:`1px solid ${color}`, borderRadius:4, padding:"2px 10px", fontSize:12, fontWeight:600, flexShrink:0 }}>{label}</span>
-              <span style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.7 }}>{desc}</span>
+              <span style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.7 }}>{desc}</span>
             </div>
           ))}
         </div>
@@ -1013,8 +1013,8 @@ function UserGuidePage({ onBack }) {
               ["Prior Year Revenue is required for the Revenue Growth Rate.", "This is the only figure not extractable from a single year's statements. Enter it manually on the Review Data screen."],
               ["The score is not a credit rating.",     "It is a quantitative decision-support tool for internal use. Always supplement with qualitative analysis and consider the external credit rating in context."],
             ].map(([bold, text]) => (
-              <p key={bold} style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.75, marginBottom:12 }}>
-                <strong style={{ color:"#1F2854" }}>{bold}</strong> {text}
+              <p key={bold} style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75, marginBottom:12 }}>
+                <strong style={{ color:"var(--primary)" }}>{bold}</strong> {text}
               </p>
             ))}
           </div>
@@ -1023,7 +1023,7 @@ function UserGuidePage({ onBack }) {
         <div style={{ textAlign:"right", paddingBottom:20 }}>
           <button onClick={onBack} style={{
             display:"inline-flex", alignItems:"center", gap:6, background:"var(--primary)",
-            border:"none", color:"#fff", padding:"10px 20px",
+            border:"none", color:"var(--white)", padding:"10px 20px",
             borderRadius:6, cursor:"pointer", fontSize:13, fontFamily:"Arial,sans-serif", fontWeight:600,
           }}>
             ← Back to App

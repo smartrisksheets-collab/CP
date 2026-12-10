@@ -47,12 +47,12 @@ const PACK_STATIC = {
 const PACK_ORDER = ["starter", "standard", "professional"];
 
 const C = {
-  navy    : "#1F2854",
-  emerald : "#01b88e",
-  cream   : "#F5F5F2",
-  border  : "#E0E0E0",
-  grey    : "#5A5A5A",
-  muted   : "#888",
+  navy    : "var(--primary)",
+  emerald : "var(--accent)",
+  cream   : "var(--bg)",
+  border  : "var(--line)",
+  grey    : "var(--text-secondary)",
+  muted   : "var(--muted)",
 };
 
 export default function Pricing() {
@@ -102,13 +102,13 @@ export default function Pricing() {
       <div style={{ background:C.navy, padding: isMobile ? "12px 16px" : "14px 32px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
         <button
           onClick={() => navigate(user ? "/" : "/login")}
-          style={{ display:"flex", alignItems:"center", gap:6, color:"#ccc", fontSize:13, cursor:"pointer", background:"none", border:"none", fontFamily:"Arial,sans-serif" }}
+          style={{ display:"flex", alignItems:"center", gap:6, color:"var(--header-text)", fontSize:13, cursor:"pointer", background:"none", border:"none", fontFamily:"Arial,sans-serif" }}
         >
           <ArrowLeft size={14} /> {user ? "Back to App" : "Sign In"}
         </button>
         <div style={{ color:C.emerald, fontSize:15, fontWeight:"bold" }}>SmartRisk Credit</div>
         {quota && (
-          <div style={{ fontSize:12, color:"#aaa" }}>
+          <div style={{ fontSize:12, color:"var(--grey-mid)" }}>
             Balance: <strong style={{ color:C.emerald }}>{quota.credits} credits</strong>
           </div>
         )}
@@ -120,7 +120,7 @@ export default function Pricing() {
         <div style={{ fontSize:11, fontWeight:700, letterSpacing:"0.12em", textTransform:"uppercase", color:C.emerald, marginBottom:12 }}>
           Pricing
         </div>
-        <h1 style={{ fontSize:36, fontWeight:700, color:C.navy, marginBottom:12, fontFamily:"Georgia,serif", lineHeight:1.2 }}>
+        <h1 style={{ fontSize:36, fontWeight:700, color:C.navy, marginBottom:12, fontFamily:"Arial, sans-serif", lineHeight:1.2 }}>
           Simple, transparent pricing.
         </h1>
         <p style={{ fontSize:15, color:C.grey, maxWidth:480, margin:"0 auto", lineHeight:1.7 }}>
@@ -130,7 +130,7 @@ export default function Pricing() {
 
       {/* ── Error ── */}
       {error && (
-        <div style={{ maxWidth:760, margin:"0 auto 20px", padding:"10px 16px", background:"#FCEBEB", color:"#791F1F", border:"1px solid #F09595", borderRadius:6, fontSize:13, textAlign:"center" }}>
+        <div style={{ maxWidth:760, margin:"0 auto 20px", padding:"10px 16px", background:"var(--error-bg)", color:"var(--error-text)", border:"1px solid var(--error-border)", borderRadius:6, fontSize:13, textAlign:"center" }}>
           {error}
         </div>
       )}
@@ -157,7 +157,7 @@ export default function Pricing() {
 
           return (
             <div key={key} style={{
-              background    : "#fff",
+              background    : "var(--white)",
               borderRadius  : 12,
               padding       : 28,
               border        : m.popular ? `2px solid ${C.emerald}` : `1px solid ${C.border}`,
@@ -169,7 +169,7 @@ export default function Pricing() {
 
               {/* Popular badge */}
               {m.popular && (
-                <div style={{ position:"absolute", top:-13, left:"50%", transform:"translateX(-50%)", background:C.emerald, color:"#fff", fontSize:11, fontWeight:700, padding:"3px 14px", borderRadius:999, whiteSpace:"nowrap" }}>
+                <div style={{ position:"absolute", top:-13, left:"50%", transform:"translateX(-50%)", background:C.emerald, color:"var(--white)", fontSize:11, fontWeight:700, padding:"3px 14px", borderRadius:999, whiteSpace:"nowrap" }}>
                   Most popular
                 </div>
               )}
@@ -220,8 +220,8 @@ export default function Pricing() {
                   gap        : 6,
                   transition : "opacity 0.15s",
                   ...(m.popular
-                    ? { background: paying ? "#ccc" : C.emerald, color:"#fff", border:"none" }
-                    : { background:"#fff", color: paying ? C.muted : C.navy, border:`1.5px solid ${paying ? C.border : C.navy}` }
+                    ? { background: paying ? "var(--header-text)" : C.emerald, color:"var(--white)", border:"none" }
+                    : { background:"var(--white)", color: paying ? C.muted : C.navy, border:`1.5px solid ${paying ? C.border : C.navy}` }
                   ),
                 }}
               >
@@ -242,7 +242,7 @@ export default function Pricing() {
 
       {/* ── Enterprise ── */}
       <div style={{ maxWidth:960, margin:"24px auto 0", padding:"0 24px" }}>
-        <div style={{ background:"#fff", border:`1px solid ${C.border}`, borderRadius:12, padding:"24px 32px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:24, flexWrap:"wrap" }}>
+        <div style={{ background:"var(--white)", border:`1px solid ${C.border}`, borderRadius:12, padding:"24px 32px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:24, flexWrap:"wrap" }}>
           <div style={{ flex:1, minWidth:260 }}>
             <div style={{ fontSize:15, fontWeight:700, color:C.navy, marginBottom:8 }}>Enterprise</div>
             <div style={{ fontSize:13, color:C.grey, lineHeight:1.7 }}>
@@ -254,7 +254,7 @@ export default function Pricing() {
             <div style={{ fontSize:13, color:C.muted, fontWeight:600 }}>Custom pricing</div>
             <button
               onClick={() => setShowContact(true)}
-              style={{ display:"flex", alignItems:"center", gap:6, padding:"10px 20px", background:"#fff", color:C.navy, border:`1.5px solid ${C.navy}`, borderRadius:8, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"Arial,sans-serif" }}
+              style={{ display:"flex", alignItems:"center", gap:6, padding:"10px 20px", background:"var(--white)", color:C.navy, border:`1.5px solid ${C.navy}`, borderRadius:8, fontSize:13, fontWeight:600, cursor:"pointer", fontFamily:"Arial,sans-serif" }}
             >
               <Mail size={13} /> Contact us →
             </button>
@@ -275,31 +275,31 @@ export default function Pricing() {
       {showContact && (
         <div onClick={(e) => e.target === e.currentTarget && setShowContact(false)}
           style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.5)", zIndex:9999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-          <div style={{ background:"#fff", borderRadius:12, width:"100%", maxWidth:420, padding:"32px 28px", position:"relative", boxShadow:"0 24px 80px rgba(0,0,0,0.25)", textAlign:"center" }}>
-            <button onClick={() => setShowContact(false)} style={{ position:"absolute", top:14, right:18, background:"none", border:"none", cursor:"pointer", color:"#888" }}>
+          <div style={{ background:"var(--white)", borderRadius:12, width:"100%", maxWidth:420, padding:"32px 28px", position:"relative", boxShadow:"0 24px 80px rgba(0,0,0,0.25)", textAlign:"center" }}>
+            <button onClick={() => setShowContact(false)} style={{ position:"absolute", top:14, right:18, background:"none", border:"none", cursor:"pointer", color:"var(--muted)" }}>
               <X size={18} />
             </button>
             <div style={{ fontSize:17, fontWeight:"bold", color:C.navy, marginBottom:6 }}>Get in touch</div>
-            <div style={{ fontSize:13, color:"#888", marginBottom:28 }}>Choose how you'd like to reach us.</div>
+            <div style={{ fontSize:13, color:"var(--muted)", marginBottom:28 }}>Choose how you'd like to reach us.</div>
             <div style={{ display:"flex", gap:16, justifyContent:"center", marginBottom:20 }}>
               <a href="mailto:info@smartrisksheets.com"
-                style={{ flex:1, maxWidth:160, display:"flex", flexDirection:"column", alignItems:"center", gap:10, padding:"20px 16px", border:"1px solid #E0E0E0", borderRadius:10, textDecoration:"none", background:"#fff", transition:"all 0.15s" }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor="#01b88e"; e.currentTarget.style.background="#f0faf7"; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor="#E0E0E0"; e.currentTarget.style.background="#fff"; }}>
+                style={{ flex:1, maxWidth:160, display:"flex", flexDirection:"column", alignItems:"center", gap:10, padding:"20px 16px", border:"1px solid var(--line)", borderRadius:10, textDecoration:"none", background:"var(--white)", transition:"all 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor="var(--accent)"; e.currentTarget.style.background="var(--accent-tint)"; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor="var(--line)"; e.currentTarget.style.background="var(--white)"; }}>
                 <Mail size={28} color={C.navy} strokeWidth={1.5} />
                 <div style={{ fontSize:13, fontWeight:"bold", color:C.navy }}>Email us</div>
-                <div style={{ fontSize:11, color:"#888" }}>info@smartrisksheets.com</div>
+                <div style={{ fontSize:11, color:"var(--muted)" }}>info@smartrisksheets.com</div>
               </a>
               <a href="https://wa.me/2349052288923" target="_blank" rel="noreferrer"
-                style={{ flex:1, maxWidth:160, display:"flex", flexDirection:"column", alignItems:"center", gap:10, padding:"20px 16px", border:"1px solid #E0E0E0", borderRadius:10, textDecoration:"none", background:"#fff", transition:"all 0.15s" }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor="#25D366"; e.currentTarget.style.background="#f0fdf4"; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor="#E0E0E0"; e.currentTarget.style.background="#fff"; }}>
-                <MessageCircle size={28} color="#25D366" strokeWidth={1.5} />
+                style={{ flex:1, maxWidth:160, display:"flex", flexDirection:"column", alignItems:"center", gap:10, padding:"20px 16px", border:"1px solid var(--line)", borderRadius:10, textDecoration:"none", background:"var(--white)", transition:"all 0.15s" }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor="var(--whatsapp)"; e.currentTarget.style.background="var(--accent-tint)"; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor="var(--line)"; e.currentTarget.style.background="var(--white)"; }}>
+                <MessageCircle size={28} color="var(--whatsapp)" strokeWidth={1.5} />
                 <div style={{ fontSize:13, fontWeight:"bold", color:C.navy }}>WhatsApp</div>
-                <div style={{ fontSize:11, color:"#888" }}>SmartRisk</div>
+                <div style={{ fontSize:11, color:"var(--muted)" }}>SmartRisk</div>
               </a>
             </div>
-            <div style={{ fontSize:11, color:"#aaa", lineHeight:1.7 }}>
+            <div style={{ fontSize:11, color:"var(--grey-mid)", lineHeight:1.7 }}>
               WhatsApp for quick help · Email for account and billing queries<br />
               We typically respond within a few hours on business days.
             </div>

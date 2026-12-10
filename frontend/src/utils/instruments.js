@@ -66,9 +66,9 @@ export function flowIndex(code, step, subStep) {
 
 // Colours for the repayment check and health readings
 export const TONE = {
-  good: { bg:"#EAF3DE", fg:"#27500A", bd:"#97C459" },
-  mid : { bg:"#FEF6E7", fg:"#7A4F00", bd:"#F0C060" },
-  bad : { bg:"#FCEBEB", fg:"#791F1F", bd:"#F09595" },
+  good: { bg:"var(--success-bg)", fg:"var(--success)", bd:"var(--success-border)" },
+  mid : { bg:"var(--score-part-bg)", fg:"var(--amber-text)", bd:"var(--amber-border)" },
+  bad : { bg:"var(--error-bg)", fg:"var(--error-text)", bd:"var(--error-border)" },
 };
 export const overallTone = (o) => TONE[{ Comfortable:"good", Tight:"mid" }[o] || "bad"];
 export const ratingTone  = (r) => TONE[{ Strong:"good", Fair:"mid" }[r] || "bad"];

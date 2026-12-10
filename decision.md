@@ -65,6 +65,7 @@
 - D062 2026-12-10 User and AI text escaped in the PDF report and emails; download filename safe for any client name
 - D063 2026-12-10 Credits expire 12 months after the last top-up; ledger types fixed (0009 data migration); deleted assessments leave issuer history; admin counts match users
 - D064 2026-12-10 Hardening: PyJWT, JWT_SECRET required, dead superadmin key path and weasyprint removed, npm audit clean, Vercel security headers, lint at zero errors, CI workflow
+- D065 2026-12-10 Brand: every colour in components comes from CSS variables in index.css, Arial everywhere, Google Fonts and Vite template leftovers removed
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -318,3 +319,12 @@ Audit 2026-12-10 (L1 to L6, engineering 3, 10 to 13, S5, S34, S36 to S38).
 - frontend/vercel.json: CSP (frame-ancestors none, object-src none, base-uri and form-action self), X-Frame-Options DENY, nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, HSTS one year. No script-src yet, so the Paystack and pdf.js loading is not at risk; a full CSP is a later step.
 - .github/workflows/ci.yml on pushes and pull requests to dev and main: read-only permissions, actions pinned to commit SHAs, no secrets; backend job runs alembic up, down, up on PostgreSQL 16, imports main and runs pytest; frontend job runs npm ci, lint and build.
 Edge cases: existing sessions across the JWT library swap, short JWT_SECRET (PyJWT warns under 32 bytes), Render start without JWT_SECRET, browsers that block storage, frames embedding the app, Paystack popup and redirect under the new headers, CI with no secrets.
+
+## D065 Brand colours and fonts from index.css only
+Audit 2026-12-10 (engineering, brand rule gap).
+- All 935 hardcoded hex colours in frontend/src (jsx and utils/instruments.js) now use CSS variables. New variables are grouped in :root of frontend/src/index.css (navy family, neutrals, status, accent family, third-party brand). Exact matches reuse existing variables (for example #1F2854 is --primary, #fff is --white).
+- Near-duplicates were merged into one variable: #2C2C2C to --text-dark (#333), #666 to --text-secondary, #888888 to --muted, #E0E0DA to --line, #F0F4FF to --info-bg, #FDECEA to --error-bg, #F1F2F5 to --surface-cool, #F8F8F5/#F8F8F8/#FAFAFA to --surface-soft, #7B4F00 to --amber-text, #4A5A7A to --navy-muted, #A0AEC0 to --slate-light, #E24B4A to --danger, #C0392B to --error, #F0FAF7/#EAF7EF/#F0FDF4 to --accent-tint. Shifts are a few points of lightness at most.
+- TenantContext.jsx keeps its hex fallbacks: it sets --primary and --accent itself, so a var() fallback there would point at itself.
+- Fonts: Playfair Display, DM Sans and Georgia replaced by Arial (Login, Register, Pricing); the Google Fonts link removed from frontend/index.html (also one less third-party request).
+- Removed unused Vite template files: src/App.css, src/assets/react.svg, vite.svg, hero.png. pdfCompress.js keeps #fff (canvas fill, not CSS).
+Edge cases: tenant colour overrides (still set on :root at runtime and picked up by every var()), Lucide icon color props (stroke="var(--x)" checked in Chromium and already used in the app), inline style changes in hover handlers, colours sent outside CSS (none found: no canvas, print window or API payload uses them).

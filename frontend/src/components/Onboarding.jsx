@@ -80,7 +80,7 @@ export default function Onboarding({ onDone }) {
 
   return (
     <div style={{
-      position:"fixed", inset:0, background:"#1F2854", zIndex:99999,
+      position:"fixed", inset:0, background:"var(--primary)", zIndex:99999,
       display:"flex", alignItems:"center", justifyContent:"center", padding:"40px 24px",
     }}>
       <div style={{ maxWidth:560, width:"100%" }}>
@@ -90,18 +90,18 @@ export default function Onboarding({ onDone }) {
           {QUESTIONS.map((_, i) => (
             <div key={i} style={{
               height:3, borderRadius:2, flex:1,
-              background: i < step ? "#01b88e" : i === step ? "rgba(1,184,142,0.5)" : "rgba(255,255,255,0.15)",
+              background: i < step ? "var(--accent)" : i === step ? "rgba(1,184,142,0.5)" : "rgba(255,255,255,0.15)",
               transition:"background 0.3s",
             }} />
           ))}
         </div>
 
         {/* Question */}
-        <div style={{ fontSize:11, color:"#01b88e", fontWeight:"bold", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:10 }}>
+        <div style={{ fontSize:11, color:"var(--accent)", fontWeight:"bold", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:10 }}>
           Question {step + 1} of {QUESTIONS.length}
         </div>
-        <div style={{ fontSize:22, fontWeight:"bold", color:"#fff", lineHeight:1.3, marginBottom:8 }}>{q.q}</div>
-        <div style={{ fontSize:13, color:"#7a8db8", marginBottom:28, lineHeight:1.6 }}>{q.sub}</div>
+        <div style={{ fontSize:22, fontWeight:"bold", color:"var(--white)", lineHeight:1.3, marginBottom:8 }}>{q.q}</div>
+        <div style={{ fontSize:13, color:"var(--primary-muted)", marginBottom:28, lineHeight:1.6 }}>{q.sub}</div>
 
         {/* Options */}
         <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
@@ -111,20 +111,20 @@ export default function Onboarding({ onDone }) {
               <div key={opt} onClick={() => select(opt)} style={{
                 display:"flex", alignItems:"center", gap:12,
                 padding:"12px 16px",
-                border:`1px solid ${selected ? "#01b88e" : "rgba(255,255,255,0.12)"}`,
+                border:`1px solid ${selected ? "var(--accent)" : "rgba(255,255,255,0.12)"}`,
                 borderRadius:8, cursor:"pointer",
                 background: selected ? "rgba(1,184,142,0.1)" : "transparent",
                 transition:"all 0.15s",
               }}>
                 <div style={{
                   width:16, height:16, borderRadius:"50%", flexShrink:0,
-                  border:`2px solid ${selected ? "#01b88e" : "rgba(255,255,255,0.3)"}`,
-                  background: selected ? "#01b88e" : "transparent",
+                  border:`2px solid ${selected ? "var(--accent)" : "rgba(255,255,255,0.3)"}`,
+                  background: selected ? "var(--accent)" : "transparent",
                   display:"flex", alignItems:"center", justifyContent:"center",
                 }}>
-                  {selected && <div style={{ width:6, height:6, borderRadius:"50%", background:"#fff" }} />}
+                  {selected && <div style={{ width:6, height:6, borderRadius:"50%", background:"var(--white)" }} />}
                 </div>
-                <span style={{ fontSize:13, color: selected ? "#fff" : "#c8d0e0", lineHeight:1.4 }}>{opt}</span>
+                <span style={{ fontSize:13, color: selected ? "var(--white)" : "var(--primary-line)", lineHeight:1.4 }}>{opt}</span>
               </div>
             );
           })}
@@ -132,12 +132,12 @@ export default function Onboarding({ onDone }) {
 
         {/* Actions */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginTop:28 }}>
-          <button onClick={skip} style={{ fontSize:12, color:"#5a6a8a", background:"none", border:"none", cursor:"pointer", fontFamily:"Arial,sans-serif" }}>
+          <button onClick={skip} style={{ fontSize:12, color:"var(--navy-muted)", background:"none", border:"none", cursor:"pointer", fontFamily:"Arial,sans-serif" }}>
             Skip for now
           </button>
           <button onClick={next} disabled={!current} style={{
-            background: current ? "#01b88e" : "rgba(1,184,142,0.35)",
-            color:"#fff", border:"none", padding:"11px 28px",
+            background: current ? "var(--accent)" : "rgba(1,184,142,0.35)",
+            color:"var(--white)", border:"none", padding:"11px 28px",
             borderRadius:7, fontSize:13, fontWeight:"bold",
             cursor: current ? "pointer" : "not-allowed",
             fontFamily:"Arial,sans-serif", transition:"background 0.15s",

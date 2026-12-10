@@ -218,17 +218,17 @@ const BLANK_SLOT = { doc: null, v: { validating: false, warnings: [], error: "" 
 
 // ── Styles ────────────────────────────────────────────────
 const css = {
-  card    : { background:"#fff", border:"1px solid #E0E0E0", borderRadius:8, padding:20, marginBottom:16 },
-  title   : { fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid #F0F0F0" },
+  card    : { background:"var(--white)", border:"1px solid var(--line)", borderRadius:8, padding:20, marginBottom:16 },
+  title   : { fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid var(--chip-bg)" },
   grid    : { display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))", gap:12 },
-  label   : { fontSize:12, color:"#5A5A5A", display:"block", marginBottom:4 },
-  input   : { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, background:"#fff", color:"#1F2854", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
-  select  : { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, background:"#fff", color:"#1F2854", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
-  zone    : (hover) => ({ border:`2px dashed ${hover ? "var(--accent)" : "#D0D0D0"}`, borderRadius:8, padding:"36px 16px", textAlign:"center", cursor:"pointer", background: hover ? "#F8F8F5" : "transparent", transition:"all 0.15s" }),
-  done    : { padding:"10px 14px", borderRadius:6, fontSize:13, background:"#EAF3DE", color:"#27500A", border:"1px solid #97C459", display:"flex", alignItems:"center", justifyContent:"space-between" },
+  label   : { fontSize:12, color:"var(--text-secondary)", display:"block", marginBottom:4 },
+  input   : { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, background:"var(--white)", color:"var(--primary)", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
+  select  : { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, background:"var(--white)", color:"var(--primary)", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
+  zone    : (hover) => ({ border:`2px dashed ${hover ? "var(--accent)" : "var(--border-strong)"}`, borderRadius:8, padding:"36px 16px", textAlign:"center", cursor:"pointer", background: hover ? "var(--surface-soft)" : "transparent", transition:"all 0.15s" }),
+  done    : { padding:"10px 14px", borderRadius:6, fontSize:13, background:"var(--success-bg)", color:"var(--success)", border:"1px solid var(--success-border)", display:"flex", alignItems:"center", justifyContent:"space-between" },
   actions : { display:"flex", gap:10, justifyContent:"flex-end", marginTop:20 },
-  btn     : { padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #1F2854", background:"#1F2854", color:"#fff", fontFamily:"Arial,sans-serif" },
-  btnDis  : { padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"not-allowed", border:"1px solid #D0D0D0", background:"#D0D0D0", color:"#fff", fontFamily:"Arial,sans-serif" },
+  btn     : { padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--primary)", background:"var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif" },
+  btnDis  : { padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"not-allowed", border:"1px solid var(--border-strong)", background:"var(--border-strong)", color:"var(--white)", fontFamily:"Arial,sans-serif" },
 };
 
 // ── Sub-components ────────────────────────────────────────
@@ -237,20 +237,20 @@ function UploadZone({ label, sub, file, onFile, onClear, validating, onGuard, pr
   const ref = useRef();
 
   if (progress?.show) return (
-    <div style={{ padding:"12px 14px", borderRadius:6, background:"#F8F8F8", border:"1px solid #E0E0E0" }}>
-      <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"#5A5A5A", marginBottom:4 }}>
+    <div style={{ padding:"12px 14px", borderRadius:6, background:"var(--surface-soft)", border:"1px solid var(--line)" }}>
+      <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"var(--text-secondary)", marginBottom:4 }}>
         <span style={{ overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:"75%" }}>{progress.name}</span>
         <span>{progress.pct}%</span>
       </div>
-      <div style={{ height:4, background:"#E8E8E8", borderRadius:2, overflow:"hidden" }}>
-        <div style={{ height:"100%", background:"#01b88e", width:`${progress.pct}%`, transition:"width 0.2s ease", borderRadius:2 }} />
+      <div style={{ height:4, background:"var(--border)", borderRadius:2, overflow:"hidden" }}>
+        <div style={{ height:"100%", background:"var(--accent)", width:`${progress.pct}%`, transition:"width 0.2s ease", borderRadius:2 }} />
       </div>
-      <div style={{ fontSize:12, color:"#888", marginTop:4 }}>{progress.label || "Reading file…"}</div>
+      <div style={{ fontSize:12, color:"var(--muted)", marginTop:4 }}>{progress.label || "Reading file…"}</div>
     </div>
   );
 
   if (validating) return (
-    <div style={{ padding:"12px 14px", borderRadius:6, fontSize:13, background:"#F0F4FF", color:"#1A5276", border:"1px solid #9DBFEA", display:"flex", alignItems:"center", gap:8 }}>
+    <div style={{ padding:"12px 14px", borderRadius:6, fontSize:13, background:"var(--info-bg)", color:"var(--info)", border:"1px solid var(--info-border)", display:"flex", alignItems:"center", gap:8 }}>
       <Loader size={14} style={{ animation:"spin 0.8s linear infinite", flexShrink:0 }} />
       Validating document…
     </div>
@@ -259,7 +259,7 @@ function UploadZone({ label, sub, file, onFile, onClear, validating, onGuard, pr
   if (file) return (
     <div style={css.done}>
       <span><CheckCircle size={14} style={{ marginRight:6, verticalAlign:"middle" }} />{file.name}{file.note ? ` (${file.note})` : ""}</span>
-      <button onClick={onClear} style={{ background:"none", border:"none", cursor:"pointer", color:"#27500A", fontSize:18, lineHeight:1 }}>&times;</button>
+      <button onClick={onClear} style={{ background:"none", border:"none", cursor:"pointer", color:"var(--success)", fontSize:18, lineHeight:1 }}>&times;</button>
     </div>
   );
 
@@ -275,8 +275,8 @@ function UploadZone({ label, sub, file, onFile, onClear, validating, onGuard, pr
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       >
         <UploadIcon size={36} style={{ margin:"0 auto 12px", opacity:0.35, display:"block" }} />
-        <div style={{ fontSize:14, fontWeight:"bold", color:"#1F2854", marginBottom:4 }}>{label}</div>
-        <div style={{ fontSize:12, color:"#888" }}>{sub}</div>
+        <div style={{ fontSize:14, fontWeight:"bold", color:"var(--primary)", marginBottom:4 }}>{label}</div>
+        <div style={{ fontSize:12, color:"var(--muted)" }}>{sub}</div>
       </div>
     </>
   );
@@ -284,10 +284,10 @@ function UploadZone({ label, sub, file, onFile, onClear, validating, onGuard, pr
 
 function ValidationError({ msg, onClear }) {
   return (
-    <div style={{ marginTop:8, padding:"10px 12px", borderRadius:6, background:"#FCEBEB", border:"1px solid #F09595", fontSize:12, color:"#791F1F", display:"flex", gap:8, alignItems:"flex-start" }}>
+    <div style={{ marginTop:8, padding:"10px 12px", borderRadius:6, background:"var(--error-bg)", border:"1px solid var(--error-border)", fontSize:12, color:"var(--error-text)", display:"flex", gap:8, alignItems:"flex-start" }}>
       <AlertCircle size={14} style={{ flexShrink:0, marginTop:1 }} />
       <span style={{ flex:1 }}>{msg}</span>
-      {onClear && <button onClick={onClear} style={{ background:"none", border:"none", cursor:"pointer", color:"#791F1F", padding:0, flexShrink:0 }}><X size={13} /></button>}
+      {onClear && <button onClick={onClear} style={{ background:"none", border:"none", cursor:"pointer", color:"var(--error-text)", padding:0, flexShrink:0 }}><X size={13} /></button>}
     </div>
   );
 }
@@ -297,7 +297,7 @@ function ValidationWarnings({ warnings }) {
   return (
     <div style={{ marginTop:8, display:"flex", flexDirection:"column", gap:6 }}>
       {warnings.map((w, i) => (
-        <div key={i} style={{ padding:"8px 12px", borderRadius:6, background:"#FEF6E7", border:"1px solid #F0C060", fontSize:12, color:"#7A4F00", display:"flex", gap:8, alignItems:"flex-start" }}>
+        <div key={i} style={{ padding:"8px 12px", borderRadius:6, background:"var(--score-part-bg)", border:"1px solid var(--amber-border)", fontSize:12, color:"var(--amber-text)", display:"flex", gap:8, alignItems:"flex-start" }}>
           <AlertTriangle size={13} style={{ flexShrink:0, marginTop:1 }} />
           <span>{w}</span>
         </div>
@@ -309,13 +309,13 @@ function ValidationWarnings({ warnings }) {
 function InfoModal({ onClose }) {
   return (
     <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div className="sr-modal-inner" style={{ background:"#fff", borderRadius:10, padding:"28px 32px", maxWidth:420, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)", textAlign:"center" }}>
-        <div style={{ width:40, height:40, borderRadius:"50%", border:"2px solid #1F2854", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", fontSize:18, fontWeight:"bold", color:"#1F2854" }}>i</div>
-        <div style={{ fontSize:15, fontWeight:"bold", color:"#1F2854", marginBottom:10 }}>Client name required</div>
-        <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.7, marginBottom:24 }}>
+      <div className="sr-modal-inner" style={{ background:"var(--white)", borderRadius:10, padding:"28px 32px", maxWidth:420, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)", textAlign:"center" }}>
+        <div style={{ width:40, height:40, borderRadius:"50%", border:"2px solid var(--primary)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px", fontSize:18, fontWeight:"bold", color:"var(--primary)" }}>i</div>
+        <div style={{ fontSize:15, fontWeight:"bold", color:"var(--primary)", marginBottom:10 }}>Client name required</div>
+        <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.7, marginBottom:24 }}>
           Please enter the client name in the field above before uploading the financial statement. The name is used to verify the document belongs to the correct company.
         </p>
-        <button onClick={onClose} style={{ padding:"9px 28px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"#1F2854", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
+        <button onClick={onClose} style={{ padding:"9px 28px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
           OK, got it
         </button>
       </div>
@@ -326,23 +326,23 @@ function InfoModal({ onClose }) {
 function ConfirmModal({ year, onConfirm, onCancel }) {
   return (
     <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div className="sr-modal-inner" style={{ background:"#fff", borderRadius:10, padding:"28px 32px", maxWidth:420, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
+      <div className="sr-modal-inner" style={{ background:"var(--white)", borderRadius:10, padding:"28px 32px", maxWidth:420, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
-          <AlertTriangle size={22} color="#d4820a" />
-          <div style={{ fontSize:15, fontWeight:"bold", color:"#1F2854" }}>Older Financial Statement</div>
+          <AlertTriangle size={22} color="var(--amber)" />
+          <div style={{ fontSize:15, fontWeight:"bold", color:"var(--primary)" }}>Older Financial Statement</div>
         </div>
-        <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.7, marginBottom:20 }}>
+        <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.7, marginBottom:20 }}>
           This document appears to be from <strong>{year}</strong>, which is {new Date().getFullYear() - year} year{new Date().getFullYear() - year !== 1 ? "s" : ""} old.
           SmartRisk Credit recommends the most recent audited annual statements.
           Do you want to continue with this document?
         </p>
         <div style={{ display:"flex", gap:10, justifyContent:"flex-end", flexWrap:"wrap" }}>
           <button onClick={onCancel}
-            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#5A5A5A", fontFamily:"Arial,sans-serif", flex:"1 1 auto" }}>
+            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--text-secondary)", fontFamily:"Arial,sans-serif", flex:"1 1 auto" }}>
             Cancel upload
           </button>
           <button onClick={onConfirm}
-            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--primary)", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
+            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
             Continue anyway
           </button>
         </div>
@@ -355,25 +355,25 @@ function ReExtractModal({ type, onConfirm, onCancel }) {
   const isDeduction = type === "deduction";
   return (
     <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div className="sr-modal-inner" style={{ background:"#fff", borderRadius:10, padding:"28px 32px", maxWidth:440, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
+      <div className="sr-modal-inner" style={{ background:"var(--white)", borderRadius:10, padding:"28px 32px", maxWidth:440, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
-          <AlertTriangle size={22} color={isDeduction ? "#A32D2D" : "#d4820a"} />
-          <div style={{ fontSize:15, fontWeight:"bold", color:"#1F2854" }}>
+          <AlertTriangle size={22} color={isDeduction ? "var(--error)" : "var(--amber)"} />
+          <div style={{ fontSize:15, fontWeight:"bold", color:"var(--primary)" }}>
             {isDeduction ? "Additional Credit Required" : "Re-extraction Warning"}
           </div>
         </div>
-        <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.75, marginBottom:20 }}>
+        <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75, marginBottom:20 }}>
           {isDeduction
             ? "You have already extracted this document twice. Proceeding will deduct 1 credit from your balance. Please verify your uploaded document is correct before continuing."
             : "You have already extracted this document once. Re-extracting will overwrite your previous results. This one re-extraction is free — verify your document before proceeding."}
         </p>
         <div style={{ display:"flex", gap:10, justifyContent:"flex-end", flexWrap:"wrap" }}>
           <button onClick={onCancel}
-            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#5A5A5A", fontFamily:"Arial,sans-serif", flex:"1 1 auto" }}>
+            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--text-secondary)", fontFamily:"Arial,sans-serif", flex:"1 1 auto" }}>
             Cancel
           </button>
           <button onClick={onConfirm}
-            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background: isDeduction ? "#A32D2D" : "var(--primary)", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
+            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background: isDeduction ? "var(--error)" : "var(--primary)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
             {isDeduction ? "Proceed & Deduct Credit" : "Re-extract"}
           </button>
         </div>
@@ -385,23 +385,23 @@ function ReExtractModal({ type, onConfirm, onCancel }) {
 function NewAssessmentModal({ onConfirm, onCancel }) {
   return (
     <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div className="sr-modal-inner" style={{ background:"#fff", borderRadius:10, padding:"28px 32px", maxWidth:440, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
+      <div className="sr-modal-inner" style={{ background:"var(--white)", borderRadius:10, padding:"28px 32px", maxWidth:440, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
-          <AlertTriangle size={22} color="#A32D2D" />
-          <div style={{ fontSize:15, fontWeight:"bold", color:"#1F2854" }}>Start New Assessment?</div>
+          <AlertTriangle size={22} color="var(--error)" />
+          <div style={{ fontSize:15, fontWeight:"bold", color:"var(--primary)" }}>Start New Assessment?</div>
         </div>
-        <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.75, marginBottom:20 }}>
+        <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75, marginBottom:20 }}>
           You have an assessment in progress. Uploading a new document will clear all computed scores and analysis.
           <br /><br />
           <strong>Make sure you have downloaded your report before continuing.</strong> Your client details will be preserved.
         </p>
         <div style={{ display:"flex", gap:10, justifyContent:"flex-end", flexWrap:"wrap" }}>
           <button onClick={onCancel}
-            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#5A5A5A", fontFamily:"Arial,sans-serif", flex:"1 1 auto" }}>
+            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--text-secondary)", fontFamily:"Arial,sans-serif", flex:"1 1 auto" }}>
             Cancel
           </button>
           <button onClick={onConfirm}
-            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"#A32D2D", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
+            style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--error)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600 }}>
             Clear & Upload New
           </button>
         </div>
@@ -709,7 +709,7 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
 
       {showModal && <InfoModal onClose={() => setShowModal(false)} />}
       {error && (
-        <div style={{ padding:"10px 14px", borderRadius:6, fontSize:13, background:"#FCEBEB", color:"#791F1F", border:"1px solid #F09595", marginBottom:12 }}>
+        <div style={{ padding:"10px 14px", borderRadius:6, fontSize:13, background:"var(--error-bg)", color:"var(--error-text)", border:"1px solid var(--error-border)", marginBottom:12 }}>
           {error}
         </div>
       )}
@@ -781,23 +781,23 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
       {/* Issuer history: prior years and interim */}
       {historyOn && (
         <div style={css.card}>
-          <div style={css.title}>Prior Years &amp; Interim <span style={{ fontWeight:"normal", fontSize:11, color:"#888" }}>(for the 3-year trend)</span></div>
+          <div style={css.title}>Prior Years &amp; Interim <span style={{ fontWeight:"normal", fontSize:11, color:"var(--muted)" }}>(for the 3-year trend)</span></div>
           {stored?.found && (
-            <div role="status" style={{ marginBottom:12, padding:"8px 12px", borderRadius:6, background:"#ecfdf5", border:"1px solid #6ee7b7", fontSize:12, color:"#065f46" }}>
+            <div role="status" style={{ marginBottom:12, padding:"8px 12px", borderRadius:6, background:"var(--accent-tint)", border:"1px solid var(--accent-border)", fontSize:12, color:"var(--accent-dark)" }}>
               <strong>Issuer history found.</strong> Stored from earlier assessments: {stored.periods.map((p) => p.label).join(", ")}. Upload only the years that are missing.
             </div>
           )}
           {stored && !stored.found && !stored.error && (
-            <div style={{ marginBottom:12, fontSize:12, color:"#888" }}>No stored history for this RC number yet. It is saved after this assessment.</div>
+            <div style={{ marginBottom:12, fontSize:12, color:"var(--muted)" }}>No stored history for this RC number yet. It is saved after this assessment.</div>
           )}
-          {stored?.error && <div style={{ marginBottom:12, fontSize:12, color:"#854F0B" }}>{stored.error}</div>}
+          {stored?.error && <div style={{ marginBottom:12, fontSize:12, color:"var(--warning)" }}>{stored.error}</div>}
           {!info.rcNumber?.trim() && (
-            <div style={{ marginBottom:12, fontSize:12, color:"#888" }}>Add the RC number above to reuse and save this issuer's history.</div>
+            <div style={{ marginBottom:12, fontSize:12, color:"var(--muted)" }}>Add the RC number above to reuse and save this issuer's history.</div>
           )}
           <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fit,minmax(240px,1fr))", gap:12 }}>
             {HISTORY_SLOTS.map((h) => (
               <div key={h.key}>
-                <div style={{ fontSize:12, fontWeight:"bold", color:"#5A5A5A", marginBottom:6 }}>{h.title}</div>
+                <div style={{ fontSize:12, fontWeight:"bold", color:"var(--text-secondary)", marginBottom:6 }}>{h.title}</div>
                 <UploadZone
                   label={h.label}
                   sub={h.sub}
@@ -813,7 +813,7 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
               </div>
             ))}
           </div>
-          <div style={{ fontSize:11, color:"#888", marginTop:10 }}>
+          <div style={{ fontSize:11, color:"var(--muted)", marginTop:10 }}>
             Each audited statement also shows the year before it, so these two statements cover three years (e.g. FY2025, FY2024 and FY2023), and the year in both is checked for restatements. Read in the same extraction for no extra credit. Up to 30MB together; upload only the financial statements pages if a file is large.
           </div>
         </div>
@@ -821,7 +821,7 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
 
       {/* Credit rating */}
       <div style={css.card}>
-        <div style={css.title}>Credit Rating <span style={{ fontWeight:"normal", fontSize:11, color:"#888" }}>(optional)</span></div>
+        <div style={css.title}>Credit Rating <span style={{ fontWeight:"normal", fontSize:11, color:"var(--muted)" }}>(optional)</span></div>
         <UploadZone
           label="Click to upload credit rating report"
           sub="DataPro, Agusto & Co, or similar. PDF only"
@@ -835,7 +835,7 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
         {ratV.error    && <ValidationError msg={ratV.error} onClear={() => setRatV(BLANK)} />}
         {!ratV.error   && <ValidationWarnings warnings={ratV.warnings} />}
         {showRatingReminder && (
-          <div style={{ marginTop:10, padding:"8px 12px", borderRadius:6, background:"#FEF6E7", border:"1px solid #F0C060", fontSize:12, color:"#7A4F00", display:"flex", gap:8, alignItems:"flex-start" }}>
+          <div style={{ marginTop:10, padding:"8px 12px", borderRadius:6, background:"var(--score-part-bg)", border:"1px solid var(--amber-border)", fontSize:12, color:"var(--amber-text)", display:"flex", gap:8, alignItems:"flex-start" }}>
             <AlertTriangle size={13} style={{ flexShrink:0, marginTop:1 }} />
             <span>Rating report uploaded — please select the corresponding rating from the <strong>Credit rating (external)</strong> dropdown above so it appears on the assessment.</span>
           </div>
@@ -845,14 +845,14 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
       <div style={{ ...css.actions, flexDirection: isMobile ? "column-reverse" : "row", alignItems: isMobile ? "stretch" : "center" }}>
         {isLoan && !loading && (
           <button onClick={() => goToSubStep(0)}
-            style={{ ...css.btn, background:"transparent", color:"#1F2854", border:"1px solid #D0D0D0", marginRight:"auto" }}>
+            style={{ ...css.btn, background:"transparent", color:"var(--primary)", border:"1px solid var(--border-strong)", marginRight:"auto" }}>
             Back to Facility Request
           </button>
         )}
         {canGoNext && !loading && (
           <button
             onClick={() => (instrument === "review" || isLoan ? onContinue() : goToSubStep(1))}
-            style={{ ...css.btn, background:"transparent", color:"#1F2854", border:"1px solid #1F2854", display:"flex", alignItems:"center", gap:6 }}
+            style={{ ...css.btn, background:"transparent", color:"var(--primary)", border:"1px solid var(--primary)", display:"flex", alignItems:"center", gap:6 }}
           >
             {instrument === "review" || isLoan ? "Continue to Review Data" : instrument === "cp" ? "Continue to CP Terms" : `Continue to ${instrumentLabel(instrument)} Terms`} <ChevronRight size={14} />
           </button>
@@ -877,7 +877,7 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
             </div>
           )}
           {fileChanged && hasExtracted && !loading && (
-            <div style={{ fontSize:11, color: extractionCount >= 2 ? "#A32D2D" : "#854F0B", marginTop:4, textAlign:"right" }}>
+            <div style={{ fontSize:11, color: extractionCount >= 2 ? "var(--error)" : "var(--warning)", marginTop:4, textAlign:"right" }}>
               {extractionCount >= 2
                 ? "⚠ Another re-extraction will cost 1 credit"
                 : "⚠ File changed — first re-extraction is free"}
@@ -895,12 +895,12 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
       )}
       {showExtractConfirm && (
         <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.45)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-          <div className="sr-modal-inner" style={{ background:"#fff", borderRadius:10, padding:"28px 32px", maxWidth:420, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
+          <div className="sr-modal-inner" style={{ background:"var(--white)", borderRadius:10, padding:"28px 32px", maxWidth:420, width:"100%", boxShadow:"0 16px 60px rgba(0,0,0,0.2)" }}>
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
-              <AlertTriangle size={22} color="#d4820a" />
-              <div style={{ fontSize:15, fontWeight:"bold", color:"#1F2854" }}>Before you extract</div>
+              <AlertTriangle size={22} color="var(--amber)" />
+              <div style={{ fontSize:15, fontWeight:"bold", color:"var(--primary)" }}>Before you extract</div>
             </div>
-            <p style={{ fontSize:13, color:"#5A5A5A", lineHeight:1.75, marginBottom:20 }}>
+            <p style={{ fontSize:13, color:"var(--text-secondary)", lineHeight:1.75, marginBottom:20 }}>
               This will use <strong>1 credit</strong>. Please confirm:<br /><br />
               ✓ &nbsp;You have uploaded the correct financial statement<br />
               ✓ &nbsp;The client name matches the document<br />
@@ -908,11 +908,11 @@ export default function Upload({ clientInfo, onClientInfoChange, onExtracted, on
             </p>
             <div style={{ display:"flex", gap:10, justifyContent:"flex-end" }}>
               <button onClick={() => setShowExtractConfirm(false)}
-                style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid #D0D0D0", background:"transparent", color:"#5A5A5A", fontFamily:"Arial,sans-serif" }}>
+                style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"1px solid var(--border-strong)", background:"transparent", color:"var(--text-secondary)", fontFamily:"Arial,sans-serif" }}>
                 Cancel
               </button>
               <button onClick={() => { setShowExtractConfirm(false); doExtract(); }}
-                style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--accent)", color:"#fff", fontFamily:"Arial,sans-serif", fontWeight:600, display:"flex", alignItems:"center", gap:6 }}>
+                style={{ padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", border:"none", background:"var(--accent)", color:"var(--white)", fontFamily:"Arial,sans-serif", fontWeight:600, display:"flex", alignItems:"center", gap:6 }}>
                 <CheckCircle size={13} /> Proceed
               </button>
             </div>

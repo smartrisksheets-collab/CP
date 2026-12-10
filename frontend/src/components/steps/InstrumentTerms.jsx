@@ -8,12 +8,12 @@ import { ACCEPT, prepareDocument, appendDocument } from "../../utils/documentInp
 import { TERM_FIELDS, instrumentLabel } from "../../utils/instruments.js";
 
 const css = {
-  card : { background:"#fff", border:"1px solid #E0E0E0", borderRadius:8, padding:20, marginBottom:16 },
-  title: { fontSize:13, fontWeight:"bold", color:"#5A5A5A", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid #F0F0F0" },
-  label: { fontSize:12, color:"#5A5A5A", display:"block", marginBottom:4 },
-  input: { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid #D8D8D8", borderRadius:6, background:"#fff", color:"#1F2854", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
-  zone : (hover) => ({ border:`2px dashed ${hover ? "var(--accent)" : "#D0D0D0"}`, borderRadius:8, padding:"24px 16px", textAlign:"center", cursor:"pointer", background: hover ? "#F8F8F5" : "transparent" }),
-  done : { padding:"10px 14px", borderRadius:6, fontSize:13, background:"#EAF3DE", color:"#27500A", border:"1px solid #97C459", display:"flex", alignItems:"center", justifyContent:"space-between" },
+  card : { background:"var(--white)", border:"1px solid var(--line)", borderRadius:8, padding:20, marginBottom:16 },
+  title: { fontSize:13, fontWeight:"bold", color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid var(--chip-bg)" },
+  label: { fontSize:12, color:"var(--text-secondary)", display:"block", marginBottom:4 },
+  input: { width:"100%", padding:"8px 10px", fontSize:13, border:"1px solid var(--input-border)", borderRadius:6, background:"var(--white)", color:"var(--primary)", fontFamily:"Arial,sans-serif", boxSizing:"border-box" },
+  zone : (hover) => ({ border:`2px dashed ${hover ? "var(--accent)" : "var(--border-strong)"}`, borderRadius:8, padding:"24px 16px", textAlign:"center", cursor:"pointer", background: hover ? "var(--surface-soft)" : "transparent" }),
+  done : { padding:"10px 14px", borderRadius:6, fontSize:13, background:"var(--success-bg)", color:"var(--success)", border:"1px solid var(--success-border)", display:"flex", alignItems:"center", justifyContent:"space-between" },
   btn  : { padding:"9px 20px", fontSize:13, borderRadius:6, cursor:"pointer", fontFamily:"Arial,sans-serif", display:"flex", alignItems:"center", justifyContent:"center", gap:6 },
 };
 
@@ -73,17 +73,17 @@ export default function InstrumentTerms({ instrument, figures, onFiguresChange, 
   return (
     <div>
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14, flexWrap:"wrap", gap:8 }}>
-        {clientName && <span style={{ fontSize:13, color:"#5A5A5A" }}>Client: <strong style={{ color:"#1F2854" }}>{clientName}</strong></span>}
-        <span style={{ fontSize:12, color:"#888", border:"1px solid #E0E0E0", borderRadius:20, padding:"3px 12px" }}>Optional: skip if not available</span>
+        {clientName && <span style={{ fontSize:13, color:"var(--text-secondary)" }}>Client: <strong style={{ color:"var(--primary)" }}>{clientName}</strong></span>}
+        <span style={{ fontSize:12, color:"var(--muted)", border:"1px solid var(--line)", borderRadius:20, padding:"3px 12px" }}>Optional: skip if not available</span>
       </div>
 
       {isBond && (
         <div style={css.card}>
-          <div style={css.title}>Bond / Note Terms Document <span style={{ fontWeight:"normal", fontSize:11, color:"#888" }}>(optional)</span></div>
+          <div style={css.title}>Bond / Note Terms Document <span style={{ fontWeight:"normal", fontSize:11, color:"var(--muted)" }}>(optional)</span></div>
           {file ? (
             <div style={css.done}>
               <span><CheckCircle size={14} style={{ marginRight:6, verticalAlign:"middle" }} />{file.name}</span>
-              <button onClick={() => setFile(null)} style={{ background:"none", border:"none", cursor:"pointer", color:"#27500A", fontSize:18, lineHeight:1 }}>&times;</button>
+              <button onClick={() => setFile(null)} style={{ background:"none", border:"none", cursor:"pointer", color:"var(--success)", fontSize:18, lineHeight:1 }}>&times;</button>
             </div>
           ) : (
             <>
@@ -94,18 +94,18 @@ export default function InstrumentTerms({ instrument, figures, onFiguresChange, 
                 onDrop={(e) => { e.preventDefault(); setHover(false); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files); }}
                 onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
                 <UploadIcon size={28} style={{ margin:"0 auto 8px", opacity:0.35, display:"block" }} />
-                <div style={{ fontSize:14, fontWeight:"bold", color:"#1F2854", marginBottom:4 }}>Click to upload the pricing supplement or term sheet</div>
-                <div style={{ fontSize:12, color:"#888" }}>PDF only. The key terms are read into the fields below; check them before continuing.</div>
+                <div style={{ fontSize:14, fontWeight:"bold", color:"var(--primary)", marginBottom:4 }}>Click to upload the pricing supplement or term sheet</div>
+                <div style={{ fontSize:12, color:"var(--muted)" }}>PDF only. The key terms are read into the fields below; check them before continuing.</div>
               </div>
             </>
           )}
           {file && !busy && (
-            <button onClick={handleExtract} style={{ ...css.btn, marginTop:8, border:"1px solid #1F2854", background:"#1F2854", color:"#fff", padding:"8px 14px", fontSize:12 }}>
+            <button onClick={handleExtract} style={{ ...css.btn, marginTop:8, border:"1px solid var(--primary)", background:"var(--primary)", color:"var(--white)", padding:"8px 14px", fontSize:12 }}>
               Extract Fields
             </button>
           )}
           {busy && (
-            <div style={{ marginTop:8, fontSize:12, color:"#1A5276", display:"flex", gap:8, alignItems:"center" }}>
+            <div style={{ marginTop:8, fontSize:12, color:"var(--info)", display:"flex", gap:8, alignItems:"center" }}>
               <Loader size={13} style={{ animation:"spin 0.8s linear infinite" }} /> Reading the terms…
             </div>
           )}
@@ -113,14 +113,14 @@ export default function InstrumentTerms({ instrument, figures, onFiguresChange, 
       )}
 
       {err && (
-        <div style={{ marginBottom:12, padding:"8px 12px", borderRadius:6, background:"#FEF6E7", border:"1px solid #F0C060", fontSize:12, color:"#7A4F00", display:"flex", gap:8 }}>
+        <div style={{ marginBottom:12, padding:"8px 12px", borderRadius:6, background:"var(--score-part-bg)", border:"1px solid var(--amber-border)", fontSize:12, color:"var(--amber-text)", display:"flex", gap:8 }}>
           <AlertTriangle size={13} style={{ flexShrink:0, marginTop:1 }} />{err}
         </div>
       )}
 
       <div style={css.card}>
         <div style={css.title}>{label} Terms</div>
-        {!isBond && <div style={{ fontSize:12, color:"#5A5A5A", marginBottom:12 }}>Enter the facility being considered. The narrative judges repayment against the amount and tenor you give.</div>}
+        {!isBond && <div style={{ fontSize:12, color:"var(--text-secondary)", marginBottom:12 }}>Enter the facility being considered. The narrative judges repayment against the amount and tenor you give.</div>}
         <div style={g2}>
           {fieldsDef.filter(([, , wide]) => !wide).map(([k, lbl]) => (
             <div key={k}>
@@ -138,11 +138,11 @@ export default function InstrumentTerms({ instrument, figures, onFiguresChange, 
       </div>
 
       <div style={{ display:"flex", flexDirection: isMobile ? "column-reverse" : "row", gap:10, justifyContent:"flex-end", marginTop:20 }}>
-        <button onClick={onBack} style={{ ...css.btn, border:"1px solid #D0D0D0", background:"transparent", color:"#1F2854" }}>Back</button>
-        <button onClick={() => save(null)} style={{ ...css.btn, border:"1px solid #D0D0D0", background:"transparent", color:"#888" }}>
+        <button onClick={onBack} style={{ ...css.btn, border:"1px solid var(--border-strong)", background:"transparent", color:"var(--primary)" }}>Back</button>
+        <button onClick={() => save(null)} style={{ ...css.btn, border:"1px solid var(--border-strong)", background:"transparent", color:"var(--muted)" }}>
           <SkipForward size={14} /> Skip
         </button>
-        <button onClick={handleContinue} style={{ ...css.btn, border:"1px solid #1F2854", background:"#1F2854", color:"#fff" }}>
+        <button onClick={handleContinue} style={{ ...css.btn, border:"1px solid var(--primary)", background:"var(--primary)", color:"var(--white)" }}>
           Continue <ChevronRight size={14} />
         </button>
       </div>
