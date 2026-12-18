@@ -67,6 +67,7 @@
 - D064 2026-12-10 Hardening: PyJWT, JWT_SECRET required, dead superadmin key path and weasyprint removed, npm audit clean, Vercel security headers, lint at zero errors, CI workflow
 - D065 2026-12-10 Brand: every colour in components comes from CSS variables in index.css, Arial everywhere, Google Fonts and Vite template leftovers removed
 - D066 2026-12-10 User Guide and FAQ rewritten for services, credits, expiry, uploads, data and sign-in; the last credit can still read the terms of its own draft
+- D067 2026-12-18 User Guide redesigned as a guide home with one page per module and topic, in its own file
 
 ## D001 Start Supabase empty
 Render database is suspended for non-payment and unreachable. User confirmed the app stores no data worth keeping. Tenants are recreated by backend/seed.py. Edge cases: no stamping of an existing schema needed; tenant rows must exist before any login, so seed runs after upgrade head.
@@ -336,3 +337,11 @@ User request 2026-12-10: rewrite the User Guide to match the updates.
 - Regression from D059 found while checking the copy: /assessment/extract-cp and /extract-terms refused a user whose last credit had just paid for the statements. New _check_terms_access in backend/api/routes/assessment.py allows the read when the balance is above 0 or the user has their own draft (same tenant, not deleted) touched in the last 24 hours.
 - Module sections (user request the same day), each shown only where it applies: Corporate Bonds and Notes, Loans and Facilities: Repayment Check, General Review: Health Report (instrument_mode on), Issuer History and 3-Year Trend (history_mode on), Financial Institutions: FI Ratios (fi_mode on), Admin Panel (admin and superadmin only). Wording taken from D037 to D044, D050 to D055 and D061.
 Edge cases: last credit, stale draft (over 24 hours), deleted draft, same email in another tenant, expired balance, tenants with services, history or FI off, a user who is not an admin.
+
+## D067 User Guide redesigned as guide home with module and topic pages
+User request 2026-12-18 with HTML mockups (guide home, Commercial Paper, Bonds & Notes, Loans & Facilities, General Review).
+- The guide moved out of frontend/src/pages/AppPage.jsx into frontend/src/pages/UserGuide.jsx. Pages are switched by state inside the guide, no new routes. Home: search across all guide text, Start here, module cards, How it works topics (How Scoring Works, 3-Year Trend, FI Ratios, Account, Credits & Data) and an Admins only card. Each page: key facts, What you need, numbered steps with tips, result cards, Good to know, On this page links, previous and next.
+- Brand rules over the mockups: Arial not Inter, CSS variables not mockup hex, lucide-react icons, guide-* classes added to index.css.
+- Mockups corrected to the app: the terms email and pricing supplement are Optional (CPTerms and InstrumentTerms have Skip); RC number, previous-year statement and interim only listed when history_mode is on.
+- Pages without a mockup (Start here, the four topics, Admin) use the loans layout with the D066 wording.
+Edge cases: CP-only tenant (one module card, no service chooser step), history_mode or fi_mode off (their cards, tips and inputs hidden), non-admin user (no Admin card), search with under 2 characters or no match, mobile width (single column, aside below main).
